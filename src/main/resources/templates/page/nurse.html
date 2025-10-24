@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>护工匹配</title>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            background: #f6faff;
+            font-family: '微软雅黑', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Arial, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+        }
+        .nurse-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 36px;
+            justify-content: center;
+        }
+        .nurse-card {
+            background: #fafdff;
+            border-radius: 18px;
+            box-shadow: 0 4px 24px #d6e6f5;
+            flex: 1 1 22%;
+            min-width: 320px;
+            max-width: 420px;
+            margin-bottom: 36px;
+            padding: 36px 30px 30px 30px;
+            display: flex;
+            align-items: flex-start;
+            border: 1.5px solid #d6e6f5;
+            transition: box-shadow 0.3s, transform 0.3s;
+            box-sizing: border-box;
+            height: 380px;
+        }
+        @media (max-width: 1400px) {
+            .nurse-card { flex-basis: 45%; max-width: 48%; }
+        }
+        @media (max-width: 900px) {
+            .nurse-card { flex-basis: 90%; max-width: 98%; }
+        }
+        .nurse-card:hover {
+            box-shadow: 0 8px 32px #b8d6f2;
+            transform: translateY(-4px) scale(1.03);
+        }
+        .nurse-avatar {
+            width: 92px; height: 92px; border-radius: 50%; background: #d2e6fa;
+            display: flex; align-items: center; justify-content: center; font-size: 56px; color: #5a7fa8; margin-right: 30px;
+            border: 3px solid #d6e6f5;
+        }
+        .nurse-info { flex: 1; }
+        .nurse-header { display: flex; align-items: center; }
+        .nurse-name { font-size: 23px; font-weight: bold; margin-right: 16px; color: #2d4c6c; }
+        .nurse-status {
+            font-size: 15px; padding: 2px 16px; border-radius: 12px; margin-right: 12px;
+            color: #fff; background: #7eb6f5;
+            letter-spacing: 1px;
+        }
+        .nurse-status.working { background: #7eb6f5; color: #fff; }
+        .nurse-status.rest { background: #ffe082; color: #b26a00; }
+        .nurse-status.free { background: #d2fadf; color: #389e3c; }
+        .nurse-meta { color: #5a7fa8; font-size: 15px; margin: 12px 0; }
+        .nurse-tags, .nurse-certs { margin: 10px 0; }
+        .nurse-tag, .nurse-cert {
+            display: inline-block; font-size: 13px; padding: 4px 14px; border-radius: 10px; margin-right: 10px; margin-bottom: 4px;
+        }
+        .nurse-tag { background: #d6e6f5; color: #2d4c6c; }
+        .nurse-cert { background: #eaf4fd; color: #5a7fa8; border: 1px solid #d6e6f5; }
+        .nurse-desc { color: #3a5c7c; font-size: 16px; margin: 12px 0 18px 0; line-height: 1.8; }
+        .nurse-actions { margin-top: 14px; }
+        .nurse-btn {
+            display: inline-block; padding: 7px 24px; border-radius: 10px; border: none; margin-right: 12px;
+            background: #7eb6f5; color: #fff; font-size: 16px; cursor: pointer; text-decoration: none;
+            transition: background 0.2s, color 0.2s;
+        }
+        .nurse-btn.contact { background: #5ab0f7; }
+        .nurse-btn.consult { background: #eaf4fd; color: #2d4c6c; }
+        .nurse-btn.detail { background: #fff; color: #5ab0f7; border: 1.5px solid #5ab0f7; }
+        .nurse-btn:hover { background: #5ab0f7; color: #fff; }
+        .nurse-fee { color: #5ab0f7; font-size: 23px; font-weight: bold; float: right; }
+        .nurse-stars { color: #f2d096; font-size: 19px; margin-right: 10px; }
+        .nurse-review { color: #5a7fa8; font-size: 15px; }
+        /* 弹窗样式优化 */
+        #contactModal, #consultModal, #detailModal {
+            background: #f6faff;
+            border-radius: 14px;
+            color: #2d4c6c;
+        }
+        #consultModal {
+            background: #fafdff;
+            border-radius: 18px;
+            color: #2d4c6c;
+            box-shadow: 0 4px 24px #d6e6f5;
+            padding: 28px 18px 22px 18px;
+            border: 1.5px solid #d6e6f5;
+            min-width: 340px;
+            max-width: 420px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        #consultModal textarea {
+            width: 100%;
+            height: 90px;
+            border: 1.5px solid #d6e6f5;
+            border-radius: 10px;
+            background: #f6faff;
+            color: #2d4c6c;
+            font-size: 16px;
+            padding: 10px;
+            margin-bottom: 18px;
+            resize: none;
+            box-shadow: 0 2px 8px #eaf4fd inset;
+            transition: border 0.2s;
+        }
+        #consultModal textarea:focus {
+            border: 1.5px solid #5ab0f7;
+            outline: none;
+        }
+        #consultModal button {
+            background: #7eb6f5;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 32px;
+            font-size: 16px;
+            cursor: pointer;
+            box-shadow: 0 2px 8px #d6e6f5;
+            transition: background 0.2s, color 0.2s;
+        }
+        #consultModal button:hover {
+            background: #5ab0f7;
+            color: #fff;
+        }
+        .layui-layer-title {
+            background: #fafdff !important;
+            color: #2d4c6c !important;
+            border-radius: 14px 14px 0 0;
+        }
+        .layui-layer-btn a {
+            background: #5ab0f7 !important;
+            color: #fff !important;
+            border-radius: 8px !important;
+        }
+        .progress {
+            height: 16px;
+            margin-bottom: 0;
+            background: #e0e0e0;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px #eaf4fd inset;
+            position: relative;
+        }
+        .progress-bar {
+            background: linear-gradient(90deg, #7eb6f5 0%, #5ab0f7 100%);
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 12px;
+            box-shadow: 0 2px 8px #b8d6f2;
+            transition: width 0.4s;
+        }
+        .header-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            margin: 24px 24px 16px 24px;
+        }
+        h2.page-title {
+            font-size: 26px;
+            font-weight: bold;
+            color: #2d4c6c;
+            display: flex;
+            align-items: center;
+            margin: 0;
+        }
+        .search-bar {
+            display: flex;
+            align-items: center;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px #eaf4fd;
+            padding: 0 8px 0 0;
+            height: 44px;
+            margin: 0;
+            min-width: 320px;
+        }
+        @media (max-width: 900px) {
+            .header-bar { flex-direction: column; align-items: stretch; gap: 12px; }
+            .search-bar { width: 100%; min-width: 0; }
+        }
+        .search-bar input {
+            border: none;
+            outline: none;
+            height: 40px;
+            width: 320px;
+            font-size: 15px;
+            border-radius: 8px 0 0 8px;
+            padding: 0 14px;
+            background: transparent;
+        }
+        .search-bar input:focus {
+            background: #f6faff;
+        }
+        .search-bar button {
+            height: 40px;
+            width: 48px;
+            border: none;
+            background: #298cff;
+            color: #fff;
+            border-radius: 0 8px 8px 0;
+            cursor: pointer;
+            font-size: 18px;
+            transition: background 0.2s;
+        }
+        .search-bar button:hover {
+            background: #1769c7;
+        }
+    </style>
+</head>
+<body>
+    <div class="header-bar">
+        <h2 class="page-title">护工匹配</h2>
+        <div class="search-bar">
+          <input id="searchInput" type="text" placeholder="搜索护工姓名、标签、证书、简介...">
+          <button id="searchBtn"><i class="fa fa-search"></i></button>
+        </div>
+    </div>
+    <div class="nurse-list" style="margin-left:24px;">
+        <div th:each="nurse : ${nurses}" class="nurse-card">
+            <div class="nurse-avatar">
+                <i class="fa fa-user"></i>
+            </div>
+            <div class="nurse-info">
+                <div class="nurse-header">
+                    <span th:if="${nurse.status == '空闲'}" class="nurse-status">空闲</span>
+                    <span th:if="${nurse.status != '空闲'}" class="nurse-status busy" th:text="${nurse.status}">工作中</span>
+                    <span class="nurse-name" th:text="${nurse.name}">姓名</span>
+                    <span class="nurse-fee" th:text="'￥' + ${nurse.price} + '/月'">￥6000/月</span>
+                </div>
+                <div class="nurse-meta">
+                    <span th:text="${nurse.age} + '岁'">35岁</span> |
+                    <span th:text="${nurse.gender}">女</span> |
+                    <span th:text="${nurse.experience} + '年经验'">8年经验</span>
+                </div>
+                <div>
+                    <span class="nurse-stars">
+                        <span th:each="star : ${#numbers.sequence(1, nurse.rating != null ? nurse.rating.intValue() : 0)}">&#9733;</span>
+                    </span>
+                    <span th:text="${nurse.rating}">4.9</span>
+                    <span class="nurse-review" th:text="'(' + ${nurse.reviewCount} + '条评价)'">(128条评价)</span>
+                </div>
+                <div class="nurse-tags">
+                    <span th:if="${nurse.tags != null and nurse.tags != ''}">
+                        <span th:each="tag : ${nurse.tags.split(',')}" class="nurse-tag" th:text="${tag}"></span>
+                    </span>
+                </div>
+                <div class="nurse-certs">
+                    <span th:if="${nurse.certificates != null and nurse.certificates != ''}">
+                        <span th:each="cert : ${nurse.certificates.split(',')}" class="nurse-cert" th:text="${cert}"></span>
+                    </span>
+                </div>
+                <div class="nurse-desc" th:text="${nurse.description}">简介</div>
+                <div class="nurse-actions">
+                    <button class="nurse-btn contact" type="button" th:attr="data-contact=${nurse.contact}">联系</button>
+                    <button class="nurse-btn consult" type="button" th:attr="data-name=${nurse.name},data-nurseid=${nurse.id}">咨询</button>
+                    <button class="nurse-btn detail" type="button" th:attr="data-detail=${nurse.detail}">查看详情</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 弹窗模板 -->
+    <div id="contactModal" style="display:none;padding:20px;">
+        <p>联系电话：<span id="contactPhoneText"></span></p>
+    </div>
+    <div id="consultModal" style="display:none;padding:20px;">
+        <textarea id="consultInput" style="width:100%;height:80px;" placeholder="请输入您的问题"></textarea>
+        <button onclick="submitConsult()">提交</button>
+    </div>
+    <div id="detailModal" style="display:none;padding:20px;max-width:400px;word-break:break-all;">
+        <div id="nurseDetailText"></div>
+    </div>
+    <link rel="stylesheet" th:href="@{/static/lib/font-awesome-4.7.0/css/font-awesome.min.css}" />
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+    <script src="/static/lib/jquery-3.4.1/jquery-3.4.1.min.js"></script>
+    <script src="/static/lib/layui-v2.5.5/layui.js"></script>
+    <script>
+    layui.use('layer', function(){ window.layer = layui.layer; });
+    $(function(){
+        $(document).on('click', '.nurse-btn.contact', function(){
+            var phone = $(this).data('contact');
+            $('#contactPhoneText').text(phone);
+            layer.open({type:1, title:'联系方式', area:['300px'], content:$('#contactModal')});
+        });
+        $(document).on('click', '.nurse-btn.consult', function(){
+            var name = $(this).data('name');
+            var nurseId = $(this).data('nurseid');
+            $('#consultInput').val('');
+            $('#consultInput').data('nurseid', nurseId);
+            layer.open({type:1, title:'咨询 '+name, area:['400px'], content:$('#consultModal')});
+        });
+        $(document).on('click', '.nurse-btn.detail', function(){
+            var detail = $(this).data('detail');
+            $('#nurseDetailText').text(detail);
+            layer.open({type:1, title:'详细信息', area:['400px'], content:$('#detailModal')});
+        });
+    });
+    function submitConsult(){
+        var question = $('#consultInput').val();
+        var nurseId = $('#consultInput').data('nurseid');
+        $.post('/nurse/consult/add', {
+            nurseId: nurseId,
+            content: question
+        }, function(res){
+            if(res === 'success'){
+                layer.msg('您的问题已提交');
+                layer.closeAll();
+            }else{
+                layer.msg(res);
+            }
+        });
+    }
+    // 搜索功能
+    let allData = [];
+    $('.nurse-card').each(function(){
+        let nurse = {};
+        nurse.name = $(this).find('.nurse-name').text();
+        nurse.tags = $(this).find('.nurse-tag').map(function(){return $(this).text();}).get().join(',');
+        nurse.certs = $(this).find('.nurse-cert').map(function(){return $(this).text();}).get().join(',');
+        nurse.desc = $(this).find('.nurse-desc').text();
+        nurse.html = $(this).prop('outerHTML');
+        allData.push(nurse);
+    });
+    function renderList(data) {
+        let html = '';
+        data.forEach(function(item){ html += item.html; });
+        $('.nurse-list').html(html);
+    }
+    $('#searchBtn').on('click', function(){
+        doSearch();
+    });
+    $('#searchInput').on('input', function(e){
+        if($(this).val()==='') renderList(allData);
+    });
+    $('#searchInput').on('keyup', function(e){
+        if(e.key==='Enter') doSearch();
+    });
+    function doSearch(){
+        let val = $('#searchInput').val().trim();
+        if(!val){ renderList(allData); return; }
+        let filtered = allData.filter(function(item){
+            let match = (item.name && item.name.indexOf(val)>-1) ||
+                        (item.tags && item.tags.indexOf(val)>-1) ||
+                        (item.certs && item.certs.indexOf(val)>-1) ||
+                        (item.desc && item.desc.indexOf(val)>-1);
+            return match;
+        });
+        renderList(filtered);
+    }
+    </script>
+</body>
+</html>

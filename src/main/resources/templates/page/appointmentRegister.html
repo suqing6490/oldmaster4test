@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>挂号预约</title>
+    <link rel="stylesheet" th:href="@{/static/lib/layui-v2.5.5/css/layui.css}" />
+    <link rel="stylesheet" href="https://unpkg.com/element-ui/lib/theme-chalk/index.css">
+    <style>
+        body { background: #f6faff; }
+        .outer-card {
+            background: #fff;
+            border-radius: 18px;
+            box-shadow: 0 4px 24px #e3eaf2;
+            padding: 36px 36px 32px 36px;
+            margin: 36px auto 0 auto;
+            max-width: 1400px;
+            border: none;
+        }
+        .header-title {
+            font-size: 1.32rem;
+            color: #222;
+            font-weight: bold;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            letter-spacing: 1px;
+        }
+        .header-title i {
+            color: #b3c7e6 !important;
+        }
+        .main-flex {
+            display: flex;
+            justify-content: flex-start;
+            align-items: flex-start;
+            gap: 40px;
+        }
+        .inner-card {
+            background: #fafdff;
+            border-radius: 14px;
+            box-shadow: 0 2px 16px #e3eaf2;
+            padding: 32px 32px 24px 32px;
+            min-width: 520px;
+            max-width: 600px;
+            margin-bottom: 0;
+            border: none;
+        }
+        .left-form {
+            margin-right: 0;
+            margin-left: 0;
+        }
+        .result-card {
+            min-width: 520px;
+            max-width: 600px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #f6faff;
+            border: none;
+        }
+        .inner-title {
+            font-size: 1.18rem;
+            color: #222;
+            margin-bottom: 18px;
+            letter-spacing: 1px;
+            font-weight: bold;
+        }
+        .form-label { color: #222; font-weight: bold; }
+        .layui-input, .layui-textarea, .layui-select, .layui-btn { border-radius: 7px !important; }
+        .layui-btn-normal {
+            background: #5b9eff;
+            border: none;
+            color: #fff;
+            font-weight: bold;
+            font-size: 1.08rem;
+            box-shadow: 0 2px 8px #5b9eff22;
+            transition: background 0.2s, box-shadow 0.2s;
+        }
+        .layui-btn-normal:hover { background: #377dce; box-shadow: 0 4px 16px #5b9eff44; }
+        .layui-btn i { margin-right: 6px; }
+        .layui-form-item { margin-bottom: 18px; }
+        .layui-input-block { margin-left: 0; }
+        .layui-form-label { width: 100px; font-size: 1rem; }
+        .layui-input, .layui-textarea {
+            background: #f6faff;
+            color: #222;
+            border: 1.2px solid #e3eaf2;
+            font-size: 1rem;
+        }
+        .layui-input:focus, .layui-textarea:focus {
+            border: 1.2px solid #5b9eff;
+            background: #fff;
+        }
+        .layui-select-title input { background: #f6faff !important; color: #222 !important; }
+        .layui-checkbox span { color: #5b9eff; font-weight: 500; }
+        .result-content { color: #222; font-size: 1.18rem; min-height: 80px; text-align: center; padding: 24px 0; line-height: 2; }
+        .ai-section { margin-bottom: 18px; }
+        .ai-section-title { color: #5b9eff; font-weight: bold; margin-bottom: 4px; font-size: 1.13rem; }
+        .ai-divider { border-bottom: 1px solid #e3eaf2; margin: 14px 0; }
+        .ai-list { margin: 0 0 0 16px; padding: 0; }
+        .ai-list li { margin-bottom: 2px; }
+        @media (max-width: 900px) { .main-flex { flex-direction: column; align-items: stretch; } .inner-card, .result-card { margin-right: 0; margin-bottom: 24px; } }
+        .button-row {
+            display: flex;
+            flex-direction: row;
+            gap: 18px;
+            justify-content: flex-start;
+            align-items: center;
+            margin-top: 40px;
+            margin-bottom: 0;
+        }
+        .disease-selector, .symptom-selector {
+            display: flex;
+            border: 1px solid #eee;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 12px;
+            background: #fafbfc;
+            min-height: 120px;
+        }
+        .disease-categories, .symptom-categories {
+            width: 110px;
+            background: #f5f5f5;
+            border-right: 1px solid #eee;
+            display: flex;
+            flex-direction: column;
+        }
+        .category-item, .symptom-category-item {
+            padding: 10px 8px;
+            cursor: pointer;
+            font-weight: 500;
+            color: #333;
+            border-left: 3px solid transparent;
+            transition: background 0.2s;
+        }
+        .category-item.active, .symptom-category-item.active {
+            background: #fff;
+            border-left: 3px solid #1890ff;
+            color: #1890ff;
+        }
+        .disease-options, .symptom-options {
+            flex: 1;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-start;
+            padding: 12px 16px;
+        }
+        .disease-options label, .symptom-options label {
+            margin-right: 24px;
+            margin-bottom: 10px;
+            min-width: 90px;
+            display: flex;
+            align-items: center;
+            font-size: 15px;
+        }
+        .selected-diseases, .selected-symptoms {
+            margin: 6px 0 18px 0;
+        }
+        .selected-tag {
+            display: inline-block;
+            background: #eaf3ff;
+            color: #5b9eff;
+            border-radius: 3px;
+            padding: 2px 8px 2px 6px;
+            margin-right: 8px;
+            margin-bottom: 4px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .selected-tag i {
+            margin-left: 4px;
+            font-style: normal;
+            color: #b3c7e6;
+            cursor: pointer;
+        }
+        .el-tag.el-tag--primary, .el-tag.el-tag--success {
+            background: #e6f7ff;
+            color: #1677ff;
+            border: 1px solid #91d5ff;
+            font-weight: bold;
+        }
+
+        /* 让el-select下拉栏选中项内容字体为绿色（单选也生效） */
+        .el-select .el-input__inner {
+            color: #5b9eff !important;
+            font-weight: bold;
+            background: #f6faff !important;
+            border-radius: 7px !important;
+            border: 1.2px solid #e3eaf2 !important;
+        }
+        /* 让多选下拉（已有疾病、当前症状）输入框内容也为绿色 */
+        .el-select .el-select__tags,
+        .el-select .el-select__input,
+        .el-select .el-tag.el-tag--success ,
+        .el-select .el-tag.el-tag--success .el-select__tags-text {
+            color: #5b9eff !important;
+            font-weight: bold !important;
+        }
+        .el-select .el-tag.el-tag--success {
+            background: #eaf3ff !important;
+            border: 1.2px solid #5b9eff !important;
+            font-size: 15px !important;
+            box-shadow: 0 2px 8px #eaf3ff;
+        }
+        .el-tag.el-tag--info {
+            background: #eaf3ff !important;
+            color: #5b9eff !important;
+            border: 1px solid #5b9eff !important;
+            font-weight: bold;
+            box-shadow: 0 2px 8px #eaf3ff;
+        }
+        .el-select .el-input__inner {
+            color: #5b9eff !important;
+            font-weight: bold;
+        }
+        .el-select .el-select__tags {
+            color: #5b9eff !important;
+            font-weight: bold !important;
+        }
+        .el-select .el-select__input {
+            color: #5b9eff !important;
+            font-weight: bold !important;
+        }
+        .el-select .el-tag.el-tag--success {
+            background: #eaf3ff !important;
+            color: #5b9eff !important;
+            border: 1.2px solid #5b9eff !important;
+            font-weight: bold !important;
+            font-size: 15px !important;
+            box-shadow: 0 2px 8px #eaf3ff;
+        }
+        .el-select .el-tag.el-tag--success .el-select__tags-text {
+            color: #5b9eff !important;
+            font-weight: bold !important;
+        }
+        /* 进一步提升优先级，确保多选下拉已选项为绿色 */
+        .el-select .el-select__tags .el-tag.el-tag--success,
+        .el-select .el-select__tags .el-tag.el-tag--success .el-select__tags-text {
+            color: #5b9eff !important;
+            background: #eaf3ff !important;
+            border-color: #5b9eff !important;
+            font-weight: bold !important;
+        }
+    </style>
+</head>
+<body>
+<div class="outer-card">
+    <div class="header-title">
+        <i class="layui-icon layui-icon-password" style="font-size: 22px; color: #222; margin-right: 8px;"></i>
+        智能诊断挂号系统
+    </div>
+    <div class="main-flex">
+        <!-- 左侧表单卡片 -->
+        <div class="inner-card left-form">
+            <div class="inner-title">健康信息录入</div>
+            <div id="diseaseSymptomApp">
+                <form class="layui-form layui-form-pane" id="appointmentForm" @submit.prevent="onFormSubmit">
+                    <div class="layui-form-item">
+                        <label class="layui-form-label form-label">选择医生</label>
+                        <div class="layui-input-block">
+                            <el-select v-model="selectedDoctorId" filterable placeholder="请选择医生" style="width:100%;" :clearable="true" :default-first-option="true" value-key="id" :style="selectedDoctorId ? 'color:#52c41a;font-weight:bold;' : ''">
+                                <el-option-group v-for="group in doctorGroups" :key="group.label" :label="group.label">
+                                    <el-option v-for="doc in group.options" :key="doc.id" :label="doc.name + '（' + doc.sex + '，' + group.label + '，擅长：' + doc.specialty + '）'" :value="doc.id"></el-option>
+                                </el-option-group>
+                            </el-select>
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <label class="layui-form-label form-label">已有疾病</label>
+                        <div class="layui-input-block">
+                            <el-select v-model="selectedDiseases" multiple filterable tag-type="success" placeholder="请选择疾病" style="width:100%;">
+                                <el-option-group v-for="group in diseaseGroups" :key="group.label" :label="group.label">
+                                    <el-option v-for="item in group.options" :key="item" :label="item" :value="item"></el-option>
+                                </el-option-group>
+                            </el-select>
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <label class="layui-form-label form-label">当前症状</label>
+                        <div class="layui-input-block">
+                            <el-select v-model="selectedSymptoms" multiple filterable tag-type="success" placeholder="请选择症状" style="width:100%;" :style="selectedSymptoms ? 'color:#52c41a;font-weight:bold;' : ''">
+                                <el-option-group v-for="group in symptomGroups" :key="group.label" :label="group.label">
+                                    <el-option v-for="item in group.options" :key="item" :label="item" :value="item" ></el-option>
+                                </el-option-group>
+                            </el-select>
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <label class="layui-form-label form-label">行动能力</label>
+                        <div class="layui-input-block">
+                            <el-select v-model="selectedMobility" filterable placeholder="请选择行动能力" style="width:100%;" :style="selectedMobility ? 'color:#52c41a;font-weight:bold;' : ''">
+                                <el-option label="完全自理" value="完全自理"></el-option>
+                                <el-option label="部分受限" value="部分受限"></el-option>
+                                <el-option label="完全依赖" value="完全依赖"></el-option>
+                            </el-select>
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <label class="layui-form-label form-label">补充说明</label>
+                        <div class="layui-input-block">
+                            <textarea name="symptom" v-model="symptomDesc" placeholder="请简要描述您的症状" class="layui-textarea"></textarea>
+                        </div>
+                    </div>
+                    <div class="layui-form-item button-row">
+                        <button type="button" class="layui-btn layui-btn-normal" id="aiBtn" style="width: 48%;" @click="onAIDiagnose"><i class="layui-icon layui-icon-search"></i>开始AI诊断</button>
+                        <button class="layui-btn layui-btn-normal" style="width: 48%;" type="submit"><i class="layui-icon layui-icon-release"></i>提交预约</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <!-- 右侧AI诊断结果卡片 -->
+        <div class="inner-card result-card">
+            <div class="inner-title">AI初步诊断结果</div>
+            <div class="result-content" id="aiDiagnosisResult">
+                请点击"开始AI诊断"按钮
+            </div>
+        </div>
+    </div>
+</div>
+<script th:src="@{/static/lib/layui-v2.5.5/layui.js}" charset="utf-8"></script>
+<script src="https://unpkg.com/vue@2.6.14/dist/vue.min.js"></script>
+<script src="https://unpkg.com/element-ui/lib/index.js"></script>
+<script>
+    new Vue({
+        el: '#diseaseSymptomApp',
+        data: {
+            doctorGroups: [],
+            selectedDoctorId: null,
+            selectedDiseases: [],
+            selectedSymptoms: [],
+            selectedMobility: '',
+            symptomDesc: '',
+            diseaseGroups: [
+                { label: '心血管类', options: ['高血压','冠心病','心律失常'] },
+                { label: '内分泌类', options: ['糖尿病','甲亢','甲减'] },
+                { label: '神经类', options: ['脑梗','癫痫','帕金森'] },
+                { label: '消化类', options: ['胃炎','肝炎','消化道出血'] },
+                { label: '肾脏类', options: ['肾炎','肾结石','尿毒症'] },
+                { label: '骨科类', options: ['骨折','关节炎','腰椎病'] },
+                { label: '妇产科', options: ['月经不调','妊娠','妇科炎症'] },
+                { label: '儿科', options: ['小儿哮喘','新生儿黄疸'] },
+                { label: '皮肤科', options: ['湿疹','荨麻疹'] },
+                { label: '精神科', options: ['抑郁症','焦虑症'] },
+                { label: '其他', options: ['其他'] }
+            ],
+            symptomGroups: [
+                { label: '常见症状', options: ['咳嗽','发热','头痛','乏力','胸闷'] },
+                { label: '消化系统', options: ['腹泻','腹痛','恶心','呕吐','便秘'] },
+                { label: '神经系统', options: ['眩晕','失眠','抽搐'] },
+                { label: '泌尿系统', options: ['尿频','尿急','血尿'] },
+                { label: '皮肤症状', options: ['皮疹','瘙痒','脱发'] },
+                { label: '其他', options: ['其他'] }
+            ]
+        },
+        computed: {
+            selectedDoctor() {
+                for (const group of this.doctorGroups) {
+                    const found = group.options.find(doc => doc.id === this.selectedDoctorId);
+                    if (found) return found;
+                }
+                return null;
+            }
+        },
+        mounted() {
+            // 获取医生列表并分组
+            fetch('/root/api/doctor/list').then(res=>res.json()).then(res=>{
+                if((res.code===200||res.code===0) && res.data && res.data.length>0){
+                    const groupMap = {};
+                    res.data.forEach(doc=>{
+                        const dept = doc.department||'其他';
+                        if(!groupMap[dept]) groupMap[dept] = [];
+                        groupMap[dept].push({
+                            id: doc.adminId,
+                            name: doc.adminName,
+                            sex: doc.adminSex,
+                            department: doc.department,
+                            specialty: doc.specialty
+                        });
+                    });
+                    this.doctorGroups = Object.keys(groupMap).map(dept=>({label:dept,options:groupMap[dept]}));
+                }
+            });
+        },
+        methods: {
+            onAIDiagnose() {
+                const diseases = this.selectedDiseases;
+                const symptoms = this.selectedSymptoms;
+                const doctor = this.selectedDoctor;
+                const dept = doctor ? doctor.department : '';
+                const desc = this.symptomDesc;
+                document.getElementById('aiDiagnosisResult').innerHTML = '诊断中...';
+                fetch('/root/api/ai/diagnosis', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        diseases,
+                        symptoms,
+                        department: dept,
+                        desc
+                    })
+                }).then(r=>r.json()).then(res=>{
+                    if((res.code===200||res.code===0) && res.data){
+                        const d = res.data;
+                        const advice = d.registerAdvice || d.registeradvice || '--';
+                        const diagnosis = d.diagnosis || '--';
+                        const lifeAdvice = d.lifeAdvice || d.LifeAdvice || [];
+                        let html = '';
+                        html += '<div class="ai-section"><span class="ai-section-title">挂号建议：</span><div>'+(advice)+'</div></div>';
+                        html += '<div class="ai-divider"></div>';
+                        html += '<div class="ai-section"><span class="ai-section-title">病症初步诊断：</span><div>'+(diagnosis)+'</div></div>';
+                        html += '<div class="ai-divider"></div>';
+                        html += '<div class="ai-section"><span class="ai-section-title">生活/用药建议：</span><ul class="ai-list">';
+                        if(Array.isArray(lifeAdvice) && lifeAdvice.length>0){
+                            lifeAdvice.forEach(s=>{ html+='<li>'+s+'</li>'; });
+                        }else{
+                            html+='<li>--</li>';
+                        }
+                        html += '</ul></div>';
+                        document.getElementById('aiDiagnosisResult').innerHTML = html;
+                        window.latestDiagnosis = diagnosis;
+                    }else if(res.msg){
+                        document.getElementById('aiDiagnosisResult').innerHTML = '<span style="color:#f5222d">'+res.msg+'</span>';
+                    }else{
+                        document.getElementById('aiDiagnosisResult').innerHTML = '<span style="color:#f5222d">诊断失败</span>';
+                    }
+                }).catch(()=>{
+                    document.getElementById('aiDiagnosisResult').innerHTML = '诊断失败';
+                });
+            },
+            async onFormSubmit() {
+                const formData = {
+                    doctorId: this.selectedDoctorId,
+                    doctorName: this.selectedDoctor ? this.selectedDoctor.name : '',
+                    diseases: this.selectedDiseases.join(','),
+                    symptoms: this.selectedSymptoms.join(','),
+                    mobility: this.selectedMobility,
+                    symptom: this.symptomDesc,
+                    diagnosis: window.latestDiagnosis || ''
+                };
+                try {
+                    const res = await fetch('/root/addAppointment', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(formData)
+                    });
+                    const data = await res.json();
+                    if (data.code === 200 || data.code === 0) {
+                        if(window.layer){
+                            window.layer.msg(data.msg || '预约成功', {icon:1, time:1000}, function(){ window.location.href = '/view/appointmentRecord'; });
+                        } else if(this.$message) {
+                            this.$message({ message: data.msg || '预约成功', type: 'success', duration: 1000, showClose: true });
+                            setTimeout(() => window.location.href = '/view/appointmentRecord', 1000);
+                        } else {
+                            alert(data.msg || '预约成功');
+                            window.location.href = '/view/appointmentRecord';
+                        }
+                    } else {
+                        if(window.layer){
+                            window.layer.msg(data.msg || '预约失败', {icon:2, time:1000});
+                        } else if(this.$message) {
+                            this.$message.error(data.msg || '预约失败');
+                        } else {
+                            alert(data.msg || '预约失败');
+                        }
+                    }
+                } catch (e) {
+                    if(window.layer){
+                        window.layer.msg('网络异常，预约失败', {icon:2, time:1000});
+                    } else if(this.$message) {
+                        this.$message.error('网络异常，预约失败');
+                    } else {
+                        alert('网络异常，预约失败');
+                    }
+                }
+            }
+        }
+    });
+</script>
+</body>
+</html> 

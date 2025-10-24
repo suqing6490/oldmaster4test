@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <head th:include="commom::title('养老院后台管理系统')"></head>
+</head>
+
+<body>
+<div class="layuimini-container">
+    <div class="layuimini-main">
+
+        <fieldset class="table-search-fieldset">
+            <legend>搜索信息</legend>
+            <div style="margin: 10px 10px 10px 10px">
+                    <div class="layui-form-item">
+                        <div class="layui-inline layui-form-pane">
+                            <label class="layui-form-label">老人姓名</label>
+                            <div class="layui-input-inline">
+                                <input type="text" id="name" name="name" autocomplete="off" class="layui-input" placeholder="请输入老人姓名">
+                            </div>
+                        </div>
+                        <div class="layui-inline">
+                            <button type="submit" id="ss" class="layui-btn layui-btn-primary"  lay-submit lay-filter="data-search-btn"><i class="layui-icon"></i> 搜 索</button>
+                        </div>
+                        <div class="layui-inline">
+                            <button type="button" id="reset" class="layui-btn layui-btn-primary"><i class="layui-icon"></i> 重 置</button>
+                        </div>
+                    </div>
+            </div>
+        </fieldset>
+
+        <!-- 头 工 具 栏 -->
+        <script type="text/html" id="toolbarDemo">
+            <div class="layui-btn-container">
+                <button class="layui-btn layui-btn-normal layui-btn-sm data-add-btn" lay-event="add"> 添加 </button>
+                <button class="layui-btn layui-btn-sm layui-btn-danger data-delete-btn" lay-event="delete"> 删除 </button>
+                <button class="layui-btn layui-btn-sm layui-btn-warm" lay-event="generate"> 自动生成方案 </button>
+            </div>
+        </script>
+
+        <!-- 表 格 信 息 -->
+        <table class="layui-hide" id="currentTableId" lay-filter="currentTableFilter"></table>
+
+        <!-- 行 工 具 栏 -->
+        <script type="text/html" id="currentTableBar">
+            <a class="layui-btn layui-btn-normal layui-btn-xs data-count-edit" lay-event="edit">编辑</a>
+            <a class="layui-btn layui-btn-xs layui-btn-danger data-count-delete" lay-event="delete">删除</a>
+        </script>
+
+    </div>
+</div>
+<script th:src="@{/static/lib/layui-v2.5.5/layui.js}" charset="utf-8"></script>
+<script>
+    layui.use(['form', 'table','layer','laypage'], function () {
+        const $ = layui.jquery,
+            form = layui.form,
+            layer = layui.layer,
+            table = layui.table;
+
+        table.render({
+            elem: '#currentTableId',
+            url: '/root/intervention',
+            limits: [3, 5, 10, 20],
+            limit: 10,
+            page: true,
+            toolbar: '#toolbarDemo',
+            defaultToolbar: ['filter', 'exports', 'print', {
+                title: '提示',
+                layEvent: 'LAYTABLE_TIPS',
+                icon: 'layui-icon-tips'
+            }],
+            cols: [
+                [
+                {type: "checkbox", field: 'center'},
+                {field: 'id', width: 80, title: 'ID', sort: true, align:'center'},
+                {field: 'name', width: 100, title: '姓名', align:'center'},
+                {field: 'interventionGoal', width: 200, title: '干预目标', align:'center'},
+                {field: 'effectivenessScore', width: 120, title: '效果评分', align:'center'},
+                {field: 'status', width: 100, title: '状态', align:'center'},
+                {field: 'createTime', width: 150, title: '创建时间', align:'center'},
+                {field: 'updateTime', width: 150, title: '更新时间', align:'center'},
+                {fixed: 'right', width: 200, align:'center',title: '操作', toolbar: '#currentTableBar'}
+            ]
+            ],
+            id: 'testReload'
+        });
+        $('#ss').on('click', function () {
+            // 搜索条件
+            const name = $('#name').val();
+            table.reload('testReload', {
+                method: 'post'
+                , where: {
+                    'name': name
+                }
+                , page: {
+                    curr: 1
+                }
+            });
+        });
+
+        $('#reset').on('click', function () {
+            $('#name').val('');
+            table.reload('testReload', {
+                method: 'post'
+                , where: {}
+                , page: {
+                    curr: 1
+                }
+            });
+        });
+
+
+        /**
+         * toolbar监听事件
+         */
+        table.on('toolbar(currentTableFilter)', function (obj) {
+            const data = obj.data //获得当前行数据
+                , layEvent = obj.event; //获得 lay-event 对应的值
+            if (obj.event === 'add') {  // 监听添加操作
+                const index = layer.open({
+                    title: '新建',
+                    type: 2,
+                    shade: 0.2,
+                    maxmin: true,
+                    shadeClose: true,
+                    area: ['50%', '80%'],
+                    content: '/view/addIntervention'
+                });
+                $(window).on("resize", function () {
+                    layer.full(index);
+                })
+            } else if (obj.event === 'delete') {  // 监听删除操作
+                const checkStatus = table.checkStatus('testReload')
+                    , data = checkStatus.data;
+                layer.alert(JSON.stringify(data));
+            } else if (obj.event === 'generate') {  // 监听自动生成操作
+                layer.prompt({
+                    formType: 0,
+                    title: '请输入老人姓名',
+                    area: ['300px', '150px']
+                }, function(value, index, elem){
+                    if(value.trim() === '') {
+                        layer.msg('请输入老人姓名');
+                        return;
+                    }
+                    $.post('/root/generateIntervention', {name: value}, function(res) {
+                        if(res.code === 200) {
+                            layer.msg('自动生成成功');
+                            table.reload('testReload');
+                        } else {
+                            layer.msg(res.msg || '生成失败');
+                        }
+                    });
+                    layer.close(index);
+                });
+            }
+        });
+
+        /**
+         * 监听表格复选框选择
+         */
+        table.on('checkbox(currentTableFilter)', function (obj) {
+            console.log(obj)
+        });
+
+        /**
+         * 监听工具条
+         */
+        table.on('tool(currentTableFilter)', function (obj) {
+            const data = obj.data;
+            if (obj.event === 'delete') {
+                layer.confirm('真的删除行么', function (index) {
+                    $.post('/root/delIntervention', {id: data.id}, function (res) {
+                        if (res.code === 200) {
+                            obj.del();
+                            layer.close(index);
+                            layer.msg("删除成功", {icon: 6});
+                        } else {
+                            layer.msg("删除失败", {icon: 5});
+                        }
+                    });
+                });
+            } else if (obj.event === 'edit') {
+                const index = layer.open({
+                    title: '编辑',
+                    type: 2,
+                    shade: 0.2,
+                    maxmin: true,
+                    shadeClose: true,
+                    area: ['50%', '80%'],
+                    content: '/view/modifyIntervention?id=' + data.id
+                });
+                $(window).on("resize", function () {
+                    layer.full(index);
+                })
+            }
+        });
+
+    });
+</script>
+</body>
+</html>

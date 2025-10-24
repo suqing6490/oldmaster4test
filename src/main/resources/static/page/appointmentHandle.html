@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>挂号处理</title>
+    <link rel="stylesheet" href="/static/lib/layui-v2.5.5/css/layui.css" />
+    <style>body{background:#fff;}</style>
+</head>
+<body>
+<div class="layui-container" style="margin-top:40px;max-width:900px;">
+    <table class="layui-hide" id="appointmentTable" lay-filter="appointmentTable"></table>
+</div>
+<script src="/static/lib/layui-v2.5.5/layui.js" charset="utf-8"></script>
+<script>
+layui.use(['table','layer','form'], function(){
+    var table = layui.table, layer = layui.layer, form = layui.form, $ = layui.$;
+    var doctorId = window.sessionStorage.getItem('adminId') || window.localStorage.getItem('adminId');
+    table.render({
+        elem: '#appointmentTable',
+        url: '/root/appointmentList',
+        method: 'get',
+        where: { doctorId: doctorId },
+        cols: [[
+            {field:'id', title:'ID', width:60},
+            {field:'usrName', title:'用户', width:120},
+            {field:'symptom', title:'症状描述', width:200},
+            {field:'status', title:'状态', width:80},
+            {field:'createTime', title:'提交时间', width:160},
+            {field:'diagnosis', title:'初步诊断', width:200},
+            {field:'warning', title:'健康预警', width:120},
+            {fixed:'right', title:'操作', toolbar:'#bar', width:260}
+        ]],
+        page: true
+    });
+    table.on('tool(appointmentTable)', function(obj){
+        var data = obj.data;
+        if(obj.event === 'handle'){
+            layer.open({
+                title: '处理预约',
+                area: ['500px','400px'],
+                content: '<form class="layui-form" id="handleForm">'+
+                    '<div class="layui-form-item"><label class="layui-form-label">初步诊断</label><div class="layui-input-block"><input type="text" name="diagnosis" required class="layui-input"></div></div>'+ 
+                    '<div class="layui-form-item"><label class="layui-form-label">健康预警</label><div class="layui-input-block"><input type="text" name="warning" class="layui-input"></div></div>'+ 
+                    '<input type="hidden" name="id" value="'+data.id+'">'+
+                    '<div class="layui-form-item"><div class="layui-input-block"><button class="layui-btn" lay-submit lay-filter="submitHandle">提交</button></div></div>'+ 
+                    '</form>',
+                success: function(){
+                    form.render();
+                    form.on('submit(submitHandle)', function(formData){
+                        var postData = formData.field;
+                        $.ajax({
+                            url:'/root/handleAppointment',
+                            type:'post',
+                            contentType:'application/json',
+                            data:JSON.stringify(postData),
+                            success:function(res){
+                                if(res.code==200){
+                                    layer.msg('处理成功',{icon:1});
+                                    table.reload('appointmentTable');
+                                }else{
+                                    layer.msg(res.msg,{icon:2});
+                                }
+                                layer.closeAll();
+                            }
+                        });
+                        return false;
+                    });
+                }
+            });
+        } else if(obj.event === 'addRecord'){
+            layer.open({
+                title: '添加病历档案',
+                area: ['500px','400px'],
+                content: '<form class="layui-form" id="recordForm">'+
+                    '<div class="layui-form-item"><label class="layui-form-label">病历内容</label><div class="layui-input-block"><textarea name="record" required class="layui-textarea"></textarea></div></div>'+ 
+                    '<input type="hidden" name="usrId" value="'+data.usrId+'">'+
+                    '<div class="layui-form-item"><div class="layui-input-block"><button class="layui-btn" lay-submit lay-filter="submitRecord">提交</button></div></div>'+ 
+                    '</form>',
+                success: function(){
+                    form.render();
+                    form.on('submit(submitRecord)', function(formData){
+                        var postData = formData.field;
+                        $.ajax({
+                            url:'/root/api/medicalRecord/add',
+                            type:'post',
+                            contentType:'application/json',
+                            data:JSON.stringify(postData),
+                            success:function(res){
+                                if(res.code==200){
+                                    layer.msg('添加成功',{icon:1});
+                                }else{
+                                    layer.msg(res.msg,{icon:2});
+                                }
+                                layer.closeAll();
+                            }
+                        });
+                        return false;
+                    });
+                }
+            });
+        } else if(obj.event === 'addHighRisk'){
+            layer.confirm('确定将该用户加入重点人群吗？', function(index){
+                $.ajax({
+                    url:'/root/api/highRisk/add',
+                    type:'post',
+                    contentType:'application/json',
+                    data:JSON.stringify({name:data.usrName, tel:data.tel, relatives:data.doctorName, re_tel:data.doctorId, high_case:data.diagnosis}),
+                    success:function(res){
+                        if(res.code==200){
+                            layer.msg('已加入重点人群',{icon:1});
+                        }else{
+                            layer.msg(res.msg,{icon:2});
+                        }
+                        layer.closeAll();
+                    }
+                });
+            });
+        }
+    });
+});
+</script>
+<script type="text/html" id="bar">
+    <a class="layui-btn layui-btn-xs" lay-event="handle">处理</a>
+    <a class="layui-btn layui-btn-normal layui-btn-xs" lay-event="addRecord">添加病历档案</a>
+    <a class="layui-btn layui-btn-danger layui-btn-xs" lay-event="addHighRisk">加入重点人群</a>
+</script>
+</body>
+</html> 

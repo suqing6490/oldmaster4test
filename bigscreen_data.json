@@ -1,0 +1,587 @@
+{
+  "totalServiceAmount": 2800000,
+  "totalSubsidy": 1050000,
+  "totalServiceCount": 280000,
+  "elderlyDataOption": {
+    "title": {
+      "text": "老人年龄分布",
+      "textStyle": {
+        "color": "#00eaff"
+      }
+    },
+    "xAxis": {
+      "type": "category",
+      "data": [
+        "60-65",
+        "66-70",
+        "71-75",
+        "76-80",
+        "80以上"
+      ],
+      "axisLabel": {
+        "color": "#fff"
+      }
+    },
+    "yAxis": {
+      "type": "value",
+      "axisLabel": {
+        "color": "#fff"
+      }
+    },
+    "series": [
+      {
+        "data": [
+          7840,
+          6160,
+          5040,
+          4480,
+          4480
+        ],
+        "type": "line",
+        "smooth": true,
+        "itemStyle": {
+          "color": "#00eaff"
+        }
+      }
+    ]
+  },
+  "serviceProviderOption": {
+    "title": {
+      "text": "服务商类型",
+      "textStyle": {
+        "color": "#00eaff"
+      }
+    },
+    "xAxis": {
+      "type": "category",
+      "data": [
+        "助餐类",
+        "照护类",
+        "服务类",
+        "医疗类",
+        "其他"
+      ],
+      "axisLabel": {
+        "color": "#fff"
+      }
+    },
+    "yAxis": {
+      "type": "value",
+      "axisLabel": {
+        "color": "#fff"
+      }
+    },
+    "series": [
+      {
+        "data": [
+          200,
+          180,
+          150,
+          120,
+          100
+        ],
+        "type": "bar",
+        "itemStyle": {
+          "color": "#00eaff"
+        }
+      }
+    ]
+  },
+  "trendOption": {
+    "title": {
+      "text": "入退住趋势",
+      "textStyle": {
+        "color": "#00eaff"
+      }
+    },
+    "xAxis": {
+      "type": "category",
+      "data": [
+        "1月",
+        "2月",
+        "3月",
+        "4月",
+        "5月",
+        "6月",
+        "7月",
+        "8月",
+        "9月",
+        "10月",
+        "11月",
+        "12月"
+      ],
+      "axisLabel": {
+        "color": "#fff"
+      }
+    },
+    "yAxis": {
+      "type": "value",
+      "axisLabel": {
+        "color": "#fff"
+      }
+    },
+    "series": [
+      {
+        "name": "入住",
+        "type": "line",
+        "data": [
+          233,
+          238,
+          243,
+          248,
+          253,
+          258,
+          263,
+          268,
+          273,
+          278,
+          283,
+          288
+        ],
+        "smooth": true,
+        "itemStyle": {
+          "color": "#00eaff"
+        }
+      },
+      {
+        "name": "退住",
+        "type": "line",
+        "data": [
+          155,
+          158,
+          161,
+          164,
+          167,
+          170,
+          173,
+          176,
+          179,
+          182,
+          185,
+          188
+        ],
+        "smooth": true,
+        "itemStyle": {
+          "color": "#ff9800"
+        }
+      }
+    ]
+  },
+  "healthWarningOption": {
+    "title": {
+      "text": "老人健康预警",
+      "textStyle": {
+        "color": "#00eaff"
+      }
+    },
+    "series": [
+      {
+        "type": "pie",
+        "radius": "60%",
+        "data": [
+          {
+            "value": 30,
+            "name": "高血压"
+          },
+          {
+            "value": 20,
+            "name": "糖尿病"
+          },
+          {
+            "value": 15,
+            "name": "心脏病"
+          },
+          {
+            "value": 10,
+            "name": "其他"
+          }
+        ],
+        "itemStyle": {
+          "borderColor": "#222",
+          "borderWidth": 2
+        }
+      }
+    ]
+  },
+  "chinaMapOption": {
+    "title": {
+      "text": "全国分布热力图",
+      "textStyle": {
+        "color": "#00eaff"
+      }
+    },
+    "tooltip": {
+      "trigger": "item"
+    },
+    "visualMap": {
+      "min": 0,
+      "max": 1200,
+      "left": "left",
+      "top": "bottom",
+      "text": [
+        "高",
+        "低"
+      ],
+      "inRange": {
+        "color": [
+          "#e0ffff",
+          "#006edd"
+        ]
+      },
+      "show": true
+    },
+    "series": [
+      {
+        "name": "老年人口",
+        "type": "map",
+        "map": "china",
+        "roam": true,
+        "label": {
+          "show": false
+        },
+        "data": [
+          {
+            "name": "北京",
+            "value": 400
+          },
+          {
+            "name": "上海",
+            "value": 600
+          },
+          {
+            "name": "广东",
+            "value": 1200
+          },
+          {
+            "name": "四川",
+            "value": 900
+          },
+          {
+            "name": "山东",
+            "value": 1100
+          },
+          {
+            "name": "江苏",
+            "value": 1000
+          },
+          {
+            "name": "浙江",
+            "value": 800
+          },
+          {
+            "name": "河南",
+            "value": 950
+          },
+          {
+            "name": "河北",
+            "value": 700
+          },
+          {
+            "name": "湖南",
+            "value": 650
+          },
+          {
+            "name": "湖北",
+            "value": 600
+          },
+          {
+            "name": "福建",
+            "value": 500
+          },
+          {
+            "name": "辽宁",
+            "value": 550
+          },
+          {
+            "name": "陕西",
+            "value": 400
+          },
+          {
+            "name": "重庆",
+            "value": 500
+          },
+          {
+            "name": "安徽",
+            "value": 600
+          },
+          {
+            "name": "江西",
+            "value": 400
+          },
+          {
+            "name": "广西",
+            "value": 450
+          },
+          {
+            "name": "云南",
+            "value": 350
+          },
+          {
+            "name": "山西",
+            "value": 300
+          },
+          {
+            "name": "内蒙古",
+            "value": 250
+          },
+          {
+            "name": "贵州",
+            "value": 300
+          },
+          {
+            "name": "新疆",
+            "value": 200
+          },
+          {
+            "name": "甘肃",
+            "value": 180
+          },
+          {
+            "name": "海南",
+            "value": 120
+          },
+          {
+            "name": "宁夏",
+            "value": 80
+          },
+          {
+            "name": "青海",
+            "value": 60
+          },
+          {
+            "name": "西藏",
+            "value": 30
+          },
+          {
+            "name": "吉林",
+            "value": 350
+          },
+          {
+            "name": "黑龙江",
+            "value": 400
+          },
+          {
+            "name": "天津",
+            "value": 200
+          },
+          {
+            "name": "香港",
+            "value": 80
+          },
+          {
+            "name": "澳门",
+            "value": 20
+          },
+          {
+            "name": "台湾",
+            "value": 300
+          }
+        ]
+      }
+    ]
+  },
+  "serviceOrderOption": {
+    "title": {
+      "text": "服务工单情况",
+      "textStyle": {
+        "color": "#00eaff"
+      }
+    },
+    "legend": {
+      "data": [
+        "累计",
+        "日常",
+        "进行中",
+        "已完成"
+      ],
+      "textStyle": {
+        "color": "#fff"
+      }
+    },
+    "series": [
+      {
+        "type": "pie",
+        "radius": [
+          "40%",
+          "70%"
+        ],
+        "data": [
+          {
+            "value": 3000,
+            "name": "累计"
+          },
+          {
+            "value": 2000,
+            "name": "日常"
+          },
+          {
+            "value": 800,
+            "name": "进行中"
+          },
+          {
+            "value": 600,
+            "name": "已完成"
+          }
+        ]
+      }
+    ]
+  },
+  "nurseDynamicOption": {
+    "title": {
+      "text": "护工实时动态",
+      "textStyle": {
+        "color": "#00eaff"
+      }
+    },
+    "xAxis": {
+      "type": "category",
+      "data": [
+        "护工1",
+        "护工2",
+        "护工3",
+        "护工4",
+        "护工5",
+        "护工6"
+      ],
+      "axisLabel": {
+        "color": "#fff"
+      }
+    },
+    "yAxis": {
+      "type": "value",
+      "axisLabel": {
+        "color": "#fff"
+      }
+    },
+    "series": [
+      {
+        "name": "星级",
+        "type": "bar",
+        "data": [
+          4,
+          5,
+          3,
+          4,
+          5,
+          4
+        ],
+        "itemStyle": {
+          "color": "#00eaff"
+        }
+      },
+      {
+        "name": "工单数量",
+        "type": "bar",
+        "data": [
+          10,
+          8,
+          12,
+          9,
+          11,
+          7
+        ],
+        "itemStyle": {
+          "color": "#ff9800"
+        }
+      }
+    ]
+  },
+  "genderRatioOption": {
+    "title": {
+      "text": "服务人员男女比例",
+      "textStyle": {
+        "color": "#00eaff"
+      }
+    },
+    "series": [
+      {
+        "type": "pie",
+        "radius": [
+          "50%",
+          "70%"
+        ],
+        "data": [
+          {
+            "value": 13440,
+            "name": "男"
+          },
+          {
+            "value": 14560,
+            "name": "女"
+          }
+        ]
+      }
+    ]
+  },
+  "focusGroupOption": {
+    "title": {
+      "text": "重点人群关注",
+      "textStyle": {
+        "color": "#00eaff"
+      }
+    },
+    "series": [
+      {
+        "type": "bar",
+        "data": [
+          100,
+          80,
+          60,
+          40,
+          30
+        ],
+        "itemStyle": {
+          "color": "#00eaff"
+        },
+        "barWidth": "40%"
+      }
+    ],
+    "xAxis": {
+      "type": "category",
+      "data": [
+        "高龄",
+        "失能",
+        "空巢",
+        "独居",
+        "慢病"
+      ],
+      "axisLabel": {
+        "color": "#fff"
+      }
+    },
+    "yAxis": {
+      "type": "value",
+      "axisLabel": {
+        "color": "#fff"
+      }
+    }
+  },
+  "menuRecommendOption": {
+    "title": {
+      "text": "每日健康食谱推荐",
+      "textStyle": {
+        "color": "#00eaff"
+      }
+    },
+    "series": [
+      {
+        "type": "pie",
+        "radius": "60%",
+        "data": [
+          {
+            "value": 1,
+            "name": "早餐：燕麦粥+鸡蛋+牛奶"
+          },
+          {
+            "value": 1,
+            "name": "午餐：清蒸鱼+青菜+米饭"
+          },
+          {
+            "value": 1,
+            "name": "晚餐：小米粥+蔬菜+水果"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>护工详情</title>
+    <meta charset="UTF-8">
+</head>
+<body>
+<div>
+    <h2 th:text="${nurse.name} + ' 的详细信息'"></h2>
+    <p>年龄：<span th:text="${nurse.age}"></span></p>
+    <p>性别：<span th:text="${nurse.gender}"></span></p>
+    <p>经验：<span th:text="${nurse.experience} + '年'"></span></p>
+    <p>评分：<span th:text="${nurse.rating}"></span></p>
+    <p>评价数：<span th:text="${nurse.reviewCount} + '条评价'"></span></p>
+    <p>费用：<span th:text="'￥' + ${nurse.price} + '/月'"></span></p>
+    <p>状态：<span th:text="${nurse.status}"></span></p>
+    <p>标签：
+        <span th:each="tag : ${#strings.split(nurse.tags, ',')}" th:text="${tag}" style="background:#e0f7fa; margin-right:5px; padding:2px 6px; border-radius:4px;"></span>
+    </p>
+    <p>证书：
+        <span th:each="cert : ${#strings.split(nurse.certificates, ',')}" th:text="${cert}" style="background:#ffe0b2; margin-right:5px; padding:2px 6px; border-radius:4px;"></span>
+    </p>
+    <p>简介：<span th:text="${nurse.description}"></span></p>
+    <p>联系方式：<span th:text="${nurse.contact}"></span></p>
+    <p>详细介绍：<span th:text="${nurse.detail}"></span></p>
+    <a href="/nurse/list">返回列表</a>
+</div>
+</body>
+</html> 

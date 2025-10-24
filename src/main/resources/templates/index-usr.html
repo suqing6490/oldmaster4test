@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <head th:include="commom::title('养老院后台管理系统')"></head>
+</head>
+
+<body class="layui-layout-body layuimini-all">
+<div class="layui-layout layui-layout-admin">
+
+    <div class="layui-header header">
+        <div class="layui-logo layuimini-logo"></div>
+
+        <div class="layuimini-header-content">
+            <a>
+                <div class="layuimini-tool"><i title="展开" class="fa fa-outdent" data-side-fold="1"></i></div>
+            </a>
+
+
+            <ul class="layui-nav layui-layout-right">
+
+                <li class="layui-nav-item" lay-unselect>
+                    <a href="javascript:;" data-refresh="刷新"><i class="fa fa-refresh"></i></a>
+                </li>
+                <li class="layui-nav-item" lay-unselect>
+                    <a href="javascript:;" data-clear="清理" class="layuimini-clear"><i class="fa fa-trash-o"></i></a>
+                </li>
+                <li class="layui-nav-item mobile layui-hide-xs" lay-unselect>
+                    <a href="javascript:;" data-check-screen="full"><i class="fa fa-arrows-alt"></i></a>
+                </li>
+                <img src="https://dss2.baidu.com/6ONYsjip0QIZ8tyhnq/it/u=3112268597,3701872933&fm=58" class="layui-nav-img">
+                <li th:if="${session.username}!=null" class="layui-nav-item layuimini-setting">
+                    <a style="color: #00FF00" href="javascript:;"th:text="${session.username}"></a>
+                    <dl class="layui-nav-child">
+                        <dd>
+                            <a href="javascript:;" onclick="openFeedbackForm()">服务评价</a>
+                        </dd>
+                        <dd>
+                            <a href="javascript:;"  onclick="alterPwd()" data-icon="fa fa-gears">修改密码</a>
+                        </dd>
+                        <dd>
+                            <hr>
+                        </dd>
+                        <dd>
+                            <a href="javascript:;" class="login-out">退出登录</a>
+                        </dd>
+                    </dl>
+                </li>
+                <li th:if="${session.username}==null" class="layui-nav-item layuimini-setting">
+                    <a href="/" th:text="请登录"></a>
+                </li>
+                <li class="layui-nav-item layuimini-select-bgcolor" lay-unselect>
+                    <a href="javascript:;" data-bgcolor="配色方案"><i class="fa fa-ellipsis-v"></i></a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!--无限极左侧菜单-->
+    <div class="layui-side layui-bg-black layuimini-menu-left">
+    </div>
+
+    <!--初始化加载层-->
+    <div class="layuimini-loader">
+        <div class="layuimini-loader-inner"></div>
+    </div>
+
+    <!--手机端遮罩层-->
+    <div class="layuimini-make"></div>
+
+    <!-- 移动导航 -->
+    <div class="layuimini-site-mobile"><i class="layui-icon"></i></div>
+
+    <div class="layui-body">
+
+        <div class="layuimini-tab layui-tab-rollTool layui-tab" lay-filter="layuiminiTab" lay-allowclose="true">
+            <ul class="layui-tab-title">
+                <li class="layui-this" id="layuiminiHomeTabId" lay-id=""></li>
+            </ul>
+            <div class="layui-tab-control">
+                <li class="layuimini-tab-roll-left layui-icon layui-icon-left"></li>
+                <li class="layuimini-tab-roll-right layui-icon layui-icon-right"></li>
+                <li class="layui-tab-tool layui-icon layui-icon-down">
+                    <ul class="layui-nav close-box">
+                        <li class="layui-nav-item">
+                            <a href="javascript:;"><span class="layui-nav-more"></span></a>
+                            <dl class="layui-nav-child">
+                                <dd><a href="javascript:;" layuimini-tab-close="current">关 闭 当 前</a></dd>
+                                <dd><a href="javascript:;" layuimini-tab-close="other">关 闭 其 他</a></dd>
+                                <dd><a href="javascript:;" layuimini-tab-close="all">关 闭 全 部</a></dd>
+                            </dl>
+                        </li>
+                    </ul>
+                </li>
+            </div>
+            <div class="layui-tab-content">
+                <div id="layuiminiHomeTabIframe" class="layui-tab-item layui-show"></div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- AI医疗问答悬浮球和弹窗 -->
+<div id="ai-float-ball">🤖</div>
+<div id="ai-chat-window" style="display:none;">
+  <div class="ai-chat-header">
+    <span>AI医疗助手</span>
+    <span class="ai-chat-close" onclick="closeAIChat()">×</span>
+  </div>
+  <div class="ai-chat-body" id="ai-chat-body"></div>
+  <div class="ai-chat-input">
+    <input id="ai-input" type="text" placeholder="请输入您的问题..." onkeydown="if(event.key==='Enter'){sendAIQuestion()}" />
+    <button onclick="sendAIQuestion()">发送</button>
+  </div>
+</div>
+
+<style>
+#ai-float-ball {
+  position: fixed;
+  right: 32px;
+  bottom: 32px;
+  width: 60px;
+  height: 60px;
+  background: #4b9cff;
+  border-radius: 50%;
+  box-shadow: 0 2px 12px #aaa;
+  z-index: 99999;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 32px;
+  transition: box-shadow 0.2s;
+}
+#ai-float-ball:hover {
+  box-shadow: 0 6px 24px #4b9cff;
+}
+#ai-chat-window {
+  position: fixed;
+  right: 100px;
+  bottom: 100px;
+  width: 340px;
+  height: 420px;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 4px 32px #aaa;
+  z-index: 100000;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1.5px solid #4b9cff;
+}
+.ai-chat-header {
+  background: #4b9cff;
+  color: #fff;
+  padding: 12px 16px;
+  font-size: 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.ai-chat-close {
+  cursor: pointer;
+  font-size: 22px;
+}
+.ai-chat-body {
+  flex: 1;
+  padding: 12px;
+  overflow-y: auto;
+  background: #f7faff;
+  font-size: 15px;
+}
+.ai-chat-input {
+  display: flex;
+  border-top: 1px solid #eee;
+  padding: 8px;
+  background: #fafbfc;
+}
+.ai-chat-input input {
+  flex: 1;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 15px;
+  outline: none;
+}
+.ai-chat-input button {
+  margin-left: 8px;
+  background: #4b9cff;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 16px;
+  cursor: pointer;
+  font-size: 15px;
+}
+/* 更现代的服务评价弹窗美化（优化对齐和尺寸） */
+#feedbackForm {
+    background: #fafdff;
+    border-radius: 18px;
+    box-shadow: 0 4px 32px #d0e2fa;
+    padding: 24px 18px 10px 18px !important;
+    margin: 0;
+    font-size: 16px;
+    min-width: 320px;
+    max-width: 98vw;
+    width: 420px;
+}
+#feedbackForm .form-title {
+    font-size: 25px;
+    font-weight: bold;
+    color: #2176c1;
+    text-align: center;
+    margin-bottom: 18px;
+    letter-spacing: 2px;
+    text-shadow: 0 2px 8px #e3eaf5;
+}
+#feedbackForm .form-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 16px;
+    gap: 8px;
+}
+#feedbackForm label {
+    width: 120px;
+    text-align: right;
+    margin-right: 10px;
+    color: #174a7c;
+    font-weight: 600;
+    font-size: 16px;
+    flex-shrink: 0;
+}
+#feedbackForm .star-group {
+    display: inline-flex;
+    gap: 3px;
+    vertical-align: middle;
+}
+#feedbackForm .star-group i {
+    font-size: 30px !important;
+    color: #ffd700;
+    cursor: pointer;
+    transition: transform 0.18s, color 0.18s;
+    filter: drop-shadow(0 2px 4px #e3eaf5);
+}
+#feedbackForm .star-group i:hover,
+#feedbackForm .star-group i.active {
+    color: #ff9800;
+    transform: scale(1.18) rotate(-8deg);
+    text-shadow: 0 2px 8px #ffecb3;
+}
+#feedbackForm select, #feedbackForm textarea {
+    border: 1.5px solid #b3d3f7;
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: 15px;
+    outline: none;
+    background: #f6faff;
+    transition: border 0.2s;
+}
+#feedbackForm select:focus, #feedbackForm textarea:focus {
+    border: 1.5px solid #2176c1;
+}
+#feedbackForm select { min-width: 130px; }
+#feedbackForm textarea { width: 100%; min-height: 60px; resize: vertical; }
+#feedbackForm .radio-group {
+    display: flex;
+    align-items: center;
+    margin-bottom: 0;
+}
+#feedbackForm .radio-group label {
+    margin-right: 22px;
+    font-weight: normal;
+    color: #2176c1;
+    font-size: 15px;
+    width: auto;
+    text-align: left;
+}
+#feedbackForm .radio-group input[type=radio] {
+    accent-color: #2176c1;
+    margin-right: 3px;
+}
+#feedbackForm .submit-row {
+    text-align: center;
+    margin-top: 10px;
+    margin-bottom: 0;
+}
+#feedbackForm .layui-btn-normal {
+    background: linear-gradient(90deg,#4b9cff,#2176c1);
+    border: none;
+    font-size: 19px;
+    padding: 8px 38px;
+    border-radius: 24px;
+    box-shadow: 0 2px 8px #b3d3f7;
+    letter-spacing: 2px;
+    font-weight: bold;
+    transition: box-shadow 0.18s, background 0.18s;
+}
+#feedbackForm .layui-btn-normal:hover {
+    background: linear-gradient(90deg,#2176c1,#4b9cff);
+    box-shadow: 0 8px 24px #b3d3f7;
+}
+@media (max-width: 600px) {
+    #feedbackForm { padding: 8px 2vw 6px 2vw !important; width: 98vw; }
+    #feedbackForm label { width: 80px; font-size: 14px; }
+    #feedbackForm .layui-btn-normal { font-size: 15px; padding: 7px 18px; }
+}
+</style>
+<script th:src="@{static/lib/layui-v2.5.5/layui.js}" charset="utf-8"></script>
+<script th:src="@{static/js/lay-config.js(v=2.0.0)}" charset="utf-8"></script>
+<script>
+    layui.use(['jquery', 'layer', 'miniAdmin','miniTongji'], function () {
+        var $ = layui.jquery,
+            layer = layui.layer,
+            miniAdmin = layui.miniAdmin,
+            miniTongji = layui.miniTongji;
+
+        var options = {
+            iniUrl: "static/api/init2.json",    // 初始化接口
+            clearUrl: "static/api/clear.json", // 缓存清理接口
+            urlHashLocation: true,      // 是否打开hash定位
+            bgColorDefault: false,      // 主题默认配置
+            multiModule: true,          // 是否开启多模块
+            menuChildOpen: false,       // 是否默认展开菜单
+            loadingTime: 0,             // 初始化加载时间
+            pageAnim: true,             // iframe窗口动画
+            maxTabNum: 20,              // 最大的tab打开数量
+        };
+        miniAdmin.render(options);
+
+        $('.login-out').on("click", function () {
+            layer.msg('退出登录成功', function () {
+                window.location = '/';
+            });
+        });
+    });
+
+    function alterPwd(){//添加
+        layer.open({
+            type: 2,
+            title: '修改密码',
+            skin: 'layui-layer-demo', //加上边框
+            area: ['300px', '300px'], //宽高
+            offset:'rt', //坐标
+            content: '/view/usrAltPwd'
+        });
+    }
+
+</script>
+
+<script>
+// 悬浮球交互
+const floatBall = document.getElementById('ai-float-ball');
+const chatWindow = document.getElementById('ai-chat-window');
+const chatBody = document.getElementById('ai-chat-body');
+const input = document.getElementById('ai-input');
+let aiChatOpen = false;
+floatBall.onmouseenter = function() {
+  chatWindow.style.display = 'flex';
+  aiChatOpen = true;
+}
+floatBall.onmouseleave = function() {
+  setTimeout(()=>{if(!aiChatOpen) chatWindow.style.display = 'none';}, 200);
+}
+chatWindow.onmouseenter = function() {
+  aiChatOpen = true;
+}
+chatWindow.onmouseleave = function() {
+  aiChatOpen = false;
+  chatWindow.style.display = 'none';
+}
+function closeAIChat() {
+  chatWindow.style.display = 'none';
+  aiChatOpen = false;
+}
+function sendAIQuestion() {
+  const question = input.value.trim();
+  if (!question) return;
+  appendMsg('user', question);
+  input.value = '';
+  appendMsg('ai', 'AI正在思考...');
+  fetch('http://localhost:8082/api/chat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    mode: 'cors', // 显式声明跨域
+    body: JSON.stringify({ question })
+  })
+    .then(res => {
+      if (!res.ok) {
+        throw new Error('服务器响应异常，状态码：' + res.status);
+      }
+      return res.json();
+    })
+    .then(data => {
+      replaceLastAIMsg(data.answer || data.response || JSON.stringify(data));
+    })
+    .catch((err) => {
+      replaceLastAIMsg('AI服务异常，请稍后再试。<br>' + err.message);
+    });
+}
+function appendMsg(role, text) {
+  const div = document.createElement('div');
+  div.style.marginBottom = '8px';
+  div.innerHTML = (role==='user'?'<b>我：</b>':'<b>AI：</b>') + text;
+  chatBody.appendChild(div);
+  chatBody.scrollTop = chatBody.scrollHeight;
+}
+function replaceLastAIMsg(text) {
+  const nodes = chatBody.querySelectorAll('div');
+  for(let i=nodes.length-1;i>=0;i--) {
+    if(nodes[i].innerHTML.startsWith('<b>AI：</b>')) {
+      nodes[i].innerHTML = '<b>AI：</b>' + text;
+      break;
+    }
+  }
+  chatBody.scrollTop = chatBody.scrollHeight;
+}
+</script>
+
+<script>
+var feedbackLayerIndex = null;
+function openFeedbackForm() {
+    if(!window.sessionStorage.getItem('usrId')){
+        layer.msg('请先登录后再评价！');
+        return;
+    }
+    feedbackLayerIndex = layer.open({
+        type: 1,
+        title: '服务评价',
+        area: ['440px','auto'],
+        content: `
+        <form id='feedbackForm'>
+            <div class='form-title'>请为我们的服务打分</div>
+            <div class='form-row'>
+                <label>服务态度：</label><span class='star-group' data-name='attitude'></span>
+            </div>
+            <div class='form-row'>
+                <label>环境卫生：</label><span class='star-group' data-name='env'></span>
+            </div>
+            <div class='form-row'>
+                <label>护理质量：</label><span class='star-group' data-name='care'></span>
+            </div>
+            <div class='form-row'>
+                <label>饮食满意度：</label><span class='star-group' data-name='food'></span>
+            </div>
+            <div class='form-row'>
+                <label>设施设备：</label><span class='star-group' data-name='facility'></span>
+            </div>
+            <div class='form-row'>
+                <label>安全管理：</label><span class='star-group' data-name='safe'></span>
+            </div>
+            <div class='form-row'>
+                <label>最满意的服务：</label>
+                <select name='best'>
+                    <option value='服务态度'>服务态度</option>
+                    <option value='护理质量'>护理质量</option>
+                    <option value='饮食'>饮食</option>
+                    <option value='环境卫生'>环境卫生</option>
+                    <option value='设施设备'>设施设备</option>
+                    <option value='其他'>其他</option>
+                </select>
+            </div>
+            <div class='form-row radio-group'>
+                <label>是否愿意推荐本院：</label>
+                <label><input type='radio' name='recommend' value='是' checked>是</label>
+                <label><input type='radio' name='recommend' value='否'>否</label>
+            </div>
+            <div class='form-row'>
+                <label>您的建议：</label>
+                <textarea name='suggest'></textarea>
+            </div>
+            <div class='submit-row'>
+                <button type='button' class='layui-btn layui-btn-normal' onclick='submitFeedback()'>提交评价</button>
+            </div>
+        </form>`,
+        success: function(){
+            renderStars();
+        }
+    });
+}
+function renderStars(){
+    document.querySelectorAll('.star-group').forEach(function(group){
+        let name = group.getAttribute('data-name');
+        group.innerHTML = '';
+        for(let i=1;i<=5;i++){
+            let star = document.createElement('i');
+            star.className = 'fa fa-star-o';
+            star.style = 'font-size:22px;color:#f7b500;cursor:pointer;margin-right:2px;';
+            star.setAttribute('data-value',i);
+            star.onclick = function(){
+                group.querySelectorAll('i').forEach((s,idx)=>{
+                    s.className = idx<i ? 'fa fa-star' : 'fa fa-star-o';
+                });
+                group.setAttribute('data-score',i);
+            };
+            group.appendChild(star);
+        }
+    });
+}
+function submitFeedback(){
+    let form = document.getElementById('feedbackForm');
+    let data = {};
+    let required = ['attitude','env','care','food','facility','safe'];
+    for(let key of required){
+        let group = form.querySelector(`.star-group[data-name='${key}']`);
+        let score = group.getAttribute('data-score');
+        if(!score){ layer.msg('请为所有项目打分！'); return; }
+        data[key] = score;
+    }
+    data['best'] = form.best.value;
+    data['recommend'] = form.recommend.value;
+    data['suggest'] = form.suggest.value;
+    // 假设有用户ID
+    data['userId'] = window.sessionStorage.getItem('usrId');
+    // 发送到后端
+    fetch('/api/feedback/add',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(data)
+    }).then(r=>r.json()).then(res=>{
+        if(res.code===200){
+            layer.msg('提交成功！', {icon:1, time:1500}, function(){
+                if(typeof feedbackLayerIndex === 'number') layer.close(feedbackLayerIndex);
+            });
+        }else{
+            layer.msg(res.msg||'提交失败');
+        }
+    }).catch(()=>layer.msg('提交失败'));
+}
+</script>
+
+<script>
+// 页面加载时自动写入sessionStorage
+window.sessionStorage.setItem('usrId', '[[${session.usr.usrId}]]');
+</script>
+
+</body>
+</html>

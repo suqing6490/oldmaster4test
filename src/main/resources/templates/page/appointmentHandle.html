@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <head th:include="commom::title('养老院后台管理系统')"></head>
+</head>
+<body>
+<div class="layuimini-container">
+    <div class="layuimini-main">
+
+    <fieldset class="table-search-fieldset">
+        <legend>搜索信息</legend>
+        <div style="margin: 10px 10px 10px 10px">
+            <div class="layui-form-item">
+                <div class="layui-inline layui-form-pane">
+                    <label class="layui-form-label">姓名</label>
+                    <div class="layui-input-inline">
+                        <input type="text" id="searchName" name="searchName" autocomplete="off" class="layui-input">
+                    </div>
+                </div>
+                <div class="layui-inline layui-form-pane">
+                    <label class="layui-form-label">状态</label>
+                    <div class="layui-input-inline">
+                        <select id="searchStatus" name="searchStatus" class="layui-input">
+                            <option value="">全部</option>
+                            <option value="待处理">待处理</option>
+                            <option value="已处理">已处理</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="layui-inline">
+                    <button type="submit" id="searchBtn" class="layui-btn layui-btn-primary" lay-submit lay-filter="data-search-btn"><i class="layui-icon"></i> 搜 索</button>
+                </div>
+            </div>
+        </div>
+    </fieldset>
+    <table class="layui-hide" id="appointmentTable" lay-filter="appointmentTable"></table>
+    </div>
+</div>
+<script th:src="@{/static/lib/layui-v2.5.5/layui.js}" charset="utf-8" th:inline="none"></script>
+<script th:inline="none">
+layui.use(['table','layer','form'], function(){
+    var table = layui.table, layer = layui.layer, form = layui.form, $ = layui.$;
+    var doctorIdRaw = window.sessionStorage.getItem('adminId') || window.localStorage.getItem('adminId');
+    var doctorId = (doctorIdRaw && !isNaN(Number(doctorIdRaw)) && Number(doctorIdRaw) > 0) ? Number(doctorIdRaw) : null;
+    var doctorName = window.sessionStorage.getItem('adminName') || window.localStorage.getItem('adminName');
+    var whereObj = {};
+    if (doctorId) whereObj.doctorId = doctorId;
+    table.render({
+        elem: '#appointmentTable',
+        url: '/root/appointmentListWithUsrInfo',
+        method: 'get',
+        where: whereObj,
+        cols: [[
+            {field:'id', title:'ID', width:60},
+            {field:'name', title:'姓名', width:100},
+            {field:'sex', title:'性别', width:60},
+            {field:'age', title:'年龄', width:60},
+            {field:'tel', title:'电话', width:120},
+            {field:'diseases', title:'既往病史', width:120},
+            {field:'symptoms', title:'当前症状', width:120},
+            {field:'status', title:'状态', width:80},
+            {field:'createTime', title:'提交时间', width:160},
+            {field:'diagnosis', title:'初步诊断', width:180},
+            {fixed:'right', title:'操作', toolbar:'#bar', width:220}
+        ]],
+        page: true
+    });
+    table.on('tool(appointmentTable)', function(obj){
+        var data = obj.data;
+        if(obj.event === 'addRecord'){
+            // 新增：如果已处理，直接提示
+            if(data.status === '已处理'){
+                layer.msg('您已处理！不要重复添加！', {icon: 0});
+                return;
+            }
+            // 新增：弹窗前先请求后端聚合接口，获取usrInfo和health
+            $.get('/root/api/appointment/detailWithUsrInfo', {id: data.id}, function(res){
+                if(res.code !== 200) {
+                    layer.msg(res.msg || '数据获取失败', {icon:2});
+                    return;
+                }
+                var name = (res.usrInfo && res.usrInfo.olderName) || '';
+                var sex = (res.usrInfo && res.usrInfo.usrSex) || '';
+                var tel = (res.usrInfo && res.usrInfo.usrTel) || '';
+                var born = '';
+                if(res.health && res.health.born && res.health.born.length >= 4){
+                    var birthYear = parseInt(res.health.born.substring(0,4));
+                    born = (new Date().getFullYear() - birthYear) + '岁';
+                }
+                var high_case = (res.health && res.health.highCase) || (data.high_case||data.diseases||'');
+                var symptoms = (data.symptoms||'');
+                var diagnosis = (data.diagnosis||'');
+                var bloodPressure = (res.health && res.health.bloodPressure) || '';
+                var bloodSugar = (res.health && res.health.bloodSugar) || '';
+                var formHtml = '<form class="layui-form" id="recordForm">'+
+                    '<div class="layui-form-item"><label class="layui-form-label">姓名</label><div class="layui-input-block"><input type="text" name="name" value="'+name+'" required class="layui-input"></div></div>'+ 
+                    '<div class="layui-form-item"><label class="layui-form-label">性别</label><div class="layui-input-block"><input type="text" name="sex" value="'+sex+'" class="layui-input"></div></div>'+ 
+                    '<div class="layui-form-item"><label class="layui-form-label">年龄</label><div class="layui-input-block"><input type="text" name="born" value="'+born+'" class="layui-input"></div></div>'+
+                    '<div class="layui-form-item"><label class="layui-form-label">电话</label><div class="layui-input-block"><input type="text" name="tel" value="'+tel+'" class="layui-input"></div></div>'+ 
+                    '<div class="layui-form-item"><label class="layui-form-label">既往病史</label><div class="layui-input-block"><input type="text" name="highCase" value="'+high_case+'" class="layui-input"></div></div>'+
+                    '<div class="layui-form-item"><label class="layui-form-label">当前症状</label><div class="layui-input-block"><input type="text" name="symptoms" value="'+symptoms+'" class="layui-input"></div></div>'+ 
+                    '<div class="layui-form-item"><label class="layui-form-label">体温</label><div class="layui-input-block"><input type="text" name="temperature" class="layui-input"></div></div>'+ 
+                    '<div class="layui-form-item"><label class="layui-form-label">血压</label><div class="layui-input-block"><input type="text" name="bloodPressure" value="'+bloodPressure+'" class="layui-input"></div></div>'+ 
+                    '<div class="layui-form-item"><label class="layui-form-label">血糖</label><div class="layui-input-block"><input type="text" name="bloodSugar" value="'+bloodSugar+'" class="layui-input"></div></div>'+ 
+                    '<div class="layui-form-item"><label class="layui-form-label">心率</label><div class="layui-input-block"><input type="text" name="heartRate" class="layui-input"></div></div>'+
+                    '<div class="layui-form-item"><label class="layui-form-label">初步诊断</label><div class="layui-input-block"><input type="text" name="diagnosis" value="'+diagnosis+'" class="layui-input"></div></div>'+ 
+                    '<div class="layui-form-item"><label class="layui-form-label">医生建议</label><div class="layui-input-block"><textarea name="suggestion" class="layui-textarea"></textarea></div></div>'+ 
+                    '<div class="layui-form-item"><label class="layui-form-label">过敏史</label><div class="layui-input-block"><input type="text" name="allergy" class="layui-input"></div></div>'+ 
+                    '<div class="layui-form-item"><label class="layui-form-label">备注</label><div class="layui-input-block"><textarea name="remark" class="layui-textarea"></textarea></div></div>'+ 
+                    '<input type="hidden" name="usrId" value="'+(data.usrId||'')+'">'+ 
+                    '<input type="hidden" name="id" value="'+data.id+'">'+
+                    '<div class="layui-form-item"><div class="layui-input-block"><button class="layui-btn" lay-submit lay-filter="submitRecord">提交</button></div></div>'+  
+                    '</form>';
+                layer.open({
+                    title: '添加病历档案',
+                    area: ['600px','700px'],
+                    content: formHtml,
+                    success: function(){
+                        form.render();
+                        form.on('submit(submitRecord)', function(formData){
+                            var postData = formData.field;
+                            // 修复：将highCase同步赋值给diseases，确保后端表格插入
+                            postData.diseases = postData.highCase;
+                            $.ajax({
+                                url:'/root/api/medicalRecord/add',
+                                type:'post',
+                                contentType:'application/json',
+                                data:JSON.stringify(postData),
+                                success:function(res){
+                                    if(res.code==200){
+                                        // 新增：自动将挂号状态设为已处理
+                                        // 修复：doctorId/doctorName 取当前登录医生
+                                        var doctorIdVal = window.sessionStorage.getItem('adminId') || window.localStorage.getItem('adminId');
+                                        var doctorNameVal = window.sessionStorage.getItem('adminName') || window.localStorage.getItem('adminName');
+                                        $.ajax({
+                                            url:'/root/handleAppointment',
+                                            type:'post',
+                                            contentType:'application/json',
+                                            data:JSON.stringify({
+                                                id: data.id,
+                                                doctorId: doctorIdVal,
+                                                doctorName: doctorNameVal,
+                                                diagnosis: data.diagnosis
+                                            }),
+                                            success:function(r){
+                                                layer.msg('添加成功，已自动设为已处理',{icon:1});
+                                                layer.closeAll();
+                                                table.reload('appointmentTable');
+                                            }
+                                        });
+                                    }else{
+                                        layer.msg(res.msg,{icon:2});
+                                        layer.closeAll();
+                                        table.reload('appointmentTable');
+                                    }
+                                }
+                            });
+                            return false;
+                        });
+                    }
+                });
+            });
+        } else if(obj.event === 'addWarning'){
+            // 自动生成健康预警内容
+            var warningText = '【健康预警】\n';
+            warningText += '患者姓名：'+(data.name||'')+'\n';
+            warningText += '既往病史：'+(data.diseases||'无')+'\n';
+            warningText += '当前症状：'+(data.symptoms||'无')+'\n';
+            warningText += '护理建议：如有高血压、糖尿病等慢性病，注意按时服药，饮食清淡，避免剧烈运动。\n如有特殊护理需求请遵医嘱。';
+            layer.open({
+                title: '添加健康预警',
+                area: ['600px','400px'],
+                content: '<form class="layui-form" id="warningForm">'+
+                    '<div class="layui-form-item"><label class="layui-form-label">健康预警</label><div class="layui-input-block"><textarea name="warning" class="layui-textarea">'+warningText+'</textarea></div></div>'+ 
+                    '<input type="hidden" name="id" value="'+data.id+'">'+
+                    '<input type="hidden" name="diagnosis" value="'+(data.diagnosis||'')+'">'+
+                    '<div class="layui-form-item"><div class="layui-input-block"><button class="layui-btn" lay-submit lay-filter="submitWarning">提交</button></div></div>'+ 
+                    '</form>',
+                success: function(){
+                    form.render();
+                    form.on('submit(submitWarning)', function(formData){
+                        var postData = formData.field;
+                        $.ajax({
+                            url:'/root/handleAppointment',
+                            type:'post',
+                            contentType:'application/json',
+                            data:JSON.stringify({
+                                id: postData.id,
+                                doctorId: doctorId,
+                                doctorName: doctorName,
+                                diagnosis: postData.diagnosis,
+                                warning: postData.warning
+                            }),
+                            success:function(res){
+                                if(res.code==200){
+                                    layer.msg('健康预警已添加',{icon:1});
+                                }else{
+                                    layer.msg(res.msg,{icon:2});
+                                }
+                                layer.closeAll();
+                                table.reload('appointmentTable');
+                            }
+                        });
+                        return false;
+                    });
+                }
+            });
+        }
+    });
+    // 搜索功能
+    $('#searchBtn').on('click', function () {
+        var name = $('#searchName').val();
+        var status = $('#searchStatus').val();
+        var whereObj = {};
+        if (doctorId) whereObj.doctorId = doctorId;
+        if (name) whereObj.usrName = name;
+        if (status !== undefined) whereObj.status = status;
+        table.reload('appointmentTable', {
+            where: whereObj,
+            page: { curr: 1 }
+        });
+    });
+});
+</script>
+<script type="text/html" id="bar" th:inline="none">
+    <a class="layui-btn layui-btn-normal layui-btn-xs" lay-event="addRecord">添加病历档案</a>
+    <a class="layui-btn layui-btn-danger layui-btn-xs" lay-event="addWarning">添加健康预警</a>
+</script>
+</body>
+</html> 

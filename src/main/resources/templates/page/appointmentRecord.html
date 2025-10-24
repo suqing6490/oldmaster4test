@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>预约记录</title>
+    <link rel="stylesheet" href="/static/lib/layui-v2.5.5/css/layui.css" />
+    <head th:include="commom::title('养老院后台管理系统')"></head>
+<!--    <style>-->
+<!--        body { background: #f7f8fa; }-->
+<!--        .layuimini-container { padding: 0; }-->
+<!--        .layuimini-main { background: #fff; border-radius: 14px; box-shadow: 0 2px 16px #e3eaf2; padding: 32px 32px 24px 32px; max-width: 1400px; margin: 36px auto 0 auto; border: 1.5px solid #f0f0f0; }-->
+<!--        .table-search-fieldset { margin-bottom: 18px; }-->
+<!--        .layui-table th, .layui-table td { text-align: center; }-->
+<!--    </style>-->
+</head>
+<body>
+<div class="layuimini-container">
+    <div class="layuimini-main">
+
+        <fieldset class="table-search-fieldset">
+            <legend>搜索信息</legend>
+            <div style="margin: 10px 10px 10px 10px">
+                <div class="layui-form-item">
+                    <div class="layui-inline layui-form-pane">
+                        <label class="layui-form-label">医生</label>
+                        <div class="layui-input-inline">
+                            <input type="text" id="doctorName" name="doctorName" autocomplete="off" class="layui-input">
+                        </div>
+                    </div>
+                    <div class="layui-inline layui-form-pane">
+                        <label class="layui-form-label">状态</label>
+                        <div class="layui-input-inline">
+                            <select id="status" name="status" class="layui-input">
+                                <option value="">全部</option>
+                                <option value="待处理">待处理</option>
+                                <option value="已处理">已处理</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="layui-inline">
+                        <button type="submit" class="layui-btn layui-btn-primary" id="ss" lay-submit lay-filter="data-search-btn"><i class="layui-icon"></i> 搜 索</button>
+                    </div>
+                </div>
+            </div>
+        </fieldset>
+
+        <table class="layui-hide" id="appointmentRecordTable" lay-filter="appointmentRecordTable"></table>
+        <script type="text/html" id="recordTableBar">
+            <a class="layui-btn layui-btn-normal layui-btn-xs" lay-event="detail">处理结果</a>
+            <a class="layui-btn layui-btn-danger layui-btn-xs" lay-event="cancel">取消预约</a>
+        </script>
+    </div>
+</div>
+<script src="/static/lib/layui-v2.5.5/layui.js" charset="utf-8"></script>
+<script th:inline="none">
+layui.use(['form', 'table','layer'], function(){
+    var table = layui.table, layer = layui.layer, $ = layui.$, form = layui.form;
+    var tableId = 'appointmentRecordTableReload';
+    table.render({
+        elem: '#appointmentRecordTable',
+        url: '/root/api/appointment/userList',
+        method: 'get',
+        limits: [5, 10, 20, 50],
+        limit: 10,
+        page: true,
+        id: tableId,
+        cols: [[
+            {field:'id', title:'ID', width:60, align:'center'},
+            {field:'doctorName', title:'医生', width:120, align:'center'},
+            {field:'diseases', title:'已有疾病', width:160, align:'center'},
+            {field:'symptoms', title:'当前症状', width:160, align:'center'},
+            {field:'symptom', title:'补充描述', width:160, align:'center'},
+            {field:'diagnosis', title:'AI初步诊断', width:180, align:'center'},
+            {field:'status', title:'状态', width:100, align:'center'},
+            {field:'warning', title:'健康预警', width:120, align:'center'},
+            {field:'createTime', title:'预约时间', width:160, align:'center'},
+            {field:'handleTime', title:'处理时间', width:160, align:'center'},
+            {fixed:'right', title:'操作', toolbar:'#recordTableBar', width:180, align:'center'}
+        ]],
+        parseData: function(res){
+            return {
+                code: 0,
+                msg: '',
+                count: res.count || (res.data ? res.data.length : 0),
+                data: res.data || []
+            };
+        }
+    });
+    // 搜索功能
+    $('#ss').on('click', function () {
+        var doctorName = $('#doctorName').val();
+        var status = $('#status').val();
+        table.reload(tableId, {
+            where: {
+                doctorName: doctorName,
+                status: status
+            },
+            page: { curr: 1 }
+        });
+    });
+    // 处理结果弹窗和取消预约
+    table.on('tool(appointmentRecordTable)', function(obj){
+        var data = obj.data;
+        if(obj.event === 'detail'){
+            if(data.status !== '已处理'){
+                layer.open({
+                    title: '处理结果',
+                    area: ['540px','248px'],
+                    closeBtn: 1,
+                    content: '<div style="color:#e53935;font-weight:bold;font-size:18px;text-align:center;margin-top:30px;">' +
+                        '<i class="layui-icon" style="font-size:48px;color:#FF5722;">&#xe69c;</i><br>' +
+                        '<span style="display:inline-block;margin-top:10px;">预约医生尚未处理，请耐心等待医生处理后再查看病历档案。<br><span style="font-size:15px;color:#888;font-weight:normal;">如有疑问请联系前台或医生。</span></span>' +
+                        '</div>'
+                });
+                return;
+            }
+            // 已处理，查病历
+            $.ajax({
+                url: '/root/api/medicalRecord/detail',
+                type: 'get',
+                data: { id: data.id },
+                success: function(res){
+                    if(res && res.code === 0 && res.data){
+                        var m = res.data;
+                        var html = '<div style="padding:0px 24px 0 24px;font-size:16px;line-height:2;max-width:420px;margin:0 auto;">';
+                        html += '<div style="text-align:center;font-size:24px;font-weight:bold;margin-bottom:0px;letter-spacing:2px;">门诊病历</div>';
+                        html += '<hr style="margin-bottom:10px;">';
+                        html += '<div style="margin-bottom:8px;"><b>姓名：</b><span style="font-weight:500;">' + (m.name||'--') + '</span></div>';
+                        html += '<div style="margin-bottom:8px;"><b>性别：</b>' + (m.sex||'--') + '　　<b>年龄：</b>' + (m.born||'--') + '</div>';
+                        html += '<div style="margin-bottom:8px;"><b>电话：</b>' + (m.tel||'--') + '</div>';
+                        html += '<div style="margin-bottom:8px;"><b>既往病史：</b>' + (m.highCase||'--') + '</div>';
+                        html += '<div style="margin-bottom:8px;"><b>当前症状：</b>' + (m.symptoms||'--') + '</div>';
+                        html += '<div style="margin-bottom:8px;"><b>体温：</b>' + (m.temperature||'--') + '　　<b>血压：</b>' + (m.bloodPressure||'--') + '　　<b>脉搏：</b>' + (m.heartRate||'--') + '</div>';
+                        html += '<div style="margin-bottom:8px;"><b>初步诊断：</b>' + (m.diagnosis||'--') + '</div>';
+                        html += '<div style="margin-bottom:8px;"><b>医生建议：</b>' + (m.suggestion||'--') + '</div>';
+                        html += '<div style="margin-bottom:8px;"><b>备注：</b>' + (m.remark||'--') + '</div>';
+                        html += '<div style="margin-bottom:8px;"><b></b><span style="color:#e67c00;white-space:pre-line;">' + (data.warning||'--') + '</span></div>';
+                        html += '<hr style="margin:10px 0 10px 0;">';
+                        html += '<div style="text-align:right;font-size:14px;color:#888;"><b>处理时间：</b>' + (data.handleTime||'--') + '</div>';
+                        html += '</div>';
+                        layer.open({
+                            title: '病历档案',
+                            area: ['520px','800px'],
+                            content: html,
+                            closeBtn: 1,
+                            shadeClose: true
+                        });
+                    }else{
+                        layer.open({
+                            title: '处理结果',
+                            area: ['420px','180px'],
+                            content: '<div style="color:#e67c00;font-weight:bold;font-size:18px;text-align:center;margin-top:40px;"><i class="layui-icon" style="font-size:32px;color:#FFB800;">&#xe702;</i><br>暂无病历档案，请联系医生！</div>'
+                        });
+                    }
+                },
+                error: function(){
+                    layer.open({
+                        title: '处理结果',
+                        area: ['420px','180px'],
+                        content: '<div style="color:#e67c00;font-weight:bold;font-size:18px;text-align:center;margin-top:40px;"><i class="layui-icon" style="font-size:32px;color:#FFB800;">&#xe702;</i><br>查询病历档案失败，请稍后重试！</div>'
+                    });
+                }
+            });
+        } else if(obj.event === 'cancel') {
+            layer.confirm('确定要取消该预约吗？', function(index){
+                $.ajax({
+                    url: '/root/api/appointment/delete',
+                    type: 'post',
+                    contentType: 'application/json',
+                    data: JSON.stringify({id: data.id}),
+                    success: function(res){
+                        if(res.code==200){
+                            layer.msg('取消成功',{icon:1});
+                            table.reload(tableId);
+                        }else{
+                            layer.msg(res.msg||'取消失败',{icon:2});
+                        }
+                    }
+                });
+                layer.close(index);
+            });
+        }
+    });
+});
+</script>
+</body>
+</html> 

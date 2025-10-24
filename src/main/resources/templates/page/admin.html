@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <head th:include="commom::title('养老院后台管理系统')"></head>
+    <link rel="stylesheet" th:href="@{/static/lib/layui-v2.5.5/css/layui.css}" />
+    <link rel="stylesheet" th:href="@{/static/lib/font-awesome-4.7.0/css/font-awesome.min.css}" />
+    <style>
+        body {
+            background: linear-gradient(120deg, #a1c4fd 0%, #c2e9fb 100%);
+            min-height: 100vh;
+        }
+        .user-card {
+            max-width: 480px;
+            margin: 40px auto;
+            background: #fff;
+            border-radius: 18px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.10);
+            padding: 36px 32px 24px 32px;
+        }
+        .user-card h3 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 24px;
+            letter-spacing: 2px;
+        }
+        .user-info-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+        .user-info-icon {
+            font-size: 1.3rem;
+            color: #4facfe;
+            width: 32px;
+            text-align: center;
+        }
+        .user-info-label {
+            width: 90px;
+            color: #888;
+            font-weight: 500;
+        }
+        .user-info-value {
+            flex: 1;
+            color: #222;
+            font-size: 1.08rem;
+            background: #f7f7f7;
+            border-radius: 6px;
+            padding: 7px 12px;
+            margin-left: 8px;
+        }
+        @media (max-width: 600px) {
+            .user-card { padding: 18px 6px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="user-card">
+    <h3><i class="fa fa-user-circle"></i> 基本资料</h3>
+    <div class="user-info-row">
+        <span class="user-info-icon"><i class="fa fa-user"></i></span>
+        <span class="user-info-label">登录名</span>
+        <span class="user-info-value" th:text="${session.admin.adminLogin}"></span>
+    </div>
+    <div class="user-info-row">
+        <span class="user-info-icon"><i class="fa fa-id-card"></i></span>
+        <span class="user-info-label">真实姓名</span>
+        <span class="user-info-value" th:text="${session.admin.adminName}"></span>
+    </div>
+    <div class="user-info-row">
+        <span class="user-info-icon"><i class="fa fa-venus-mars"></i></span>
+        <span class="user-info-label">性别</span>
+        <span class="user-info-value" th:text="${session.admin.adminSex}"></span>
+    </div>
+    <div class="user-info-row">
+        <span class="user-info-icon"><i class="fa fa-phone"></i></span>
+        <span class="user-info-label">电话</span>
+        <span class="user-info-value" th:text="${session.admin.adminTel}"></span>
+    </div>
+</div>
+
+<script th:src="@{/static/lib/layui-v2.5.5/layui.js}" charset="utf-8"></script>
+</body>
+</html>

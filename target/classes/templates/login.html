@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <head th:include="commom::title('登陆页面')"></head>
+    <link rel="stylesheet" th:href="@{/static/lib/font-awesome-4.7.0/css/font-awesome.min.css}" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #e3eaf6 0%, #b3c7e6 50%, #7b9acc 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url(../static/images/bgn.png) center/cover no-repeat;
+            opacity: 0.015;
+            filter: hue-rotate(-10deg) saturate(1.1) brightness(1.05);
+            z-index: -1;
+        }
+
+        .login-container {
+            width: 400px;
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: 24px;
+            box-shadow:
+                    0 20px 40px rgba(92, 127, 163, 0.12),
+                    0 8px 16px rgba(92, 127, 163, 0.06);
+            backdrop-filter: blur(22px);
+            overflow: hidden;
+            animation: fadeInUp 0.8s ease-out;
+            border: 1px solid rgba(179, 199, 230, 0.32);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .login-header {
+            background: linear-gradient(135deg, #7b9acc 0%, rgba(109, 159, 238, 0.96) 100%);
+            padding: 36px 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 70%);
+            animation: rotate 25s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .login-header h2 {
+            color: #2d3a4b;
+            font-size: 26px;
+            font-weight: 600;
+            margin: 0;
+            position: relative;
+            z-index: 1;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.08);
+        }
+
+        .login-header p {
+            color: rgba(45, 58, 75, 0.82);
+            font-size: 14px;
+            margin-top: 6px;
+            position: relative;
+            z-index: 1;
+            font-weight: 400;
+        }
+
+        .login-form {
+            padding: 36px 30px 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .input-wrapper {
+            position: relative;
+            width: 100%;
+        }
+        .input-wrapper .left-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #5c7fa3;
+            font-size: 16px;
+            z-index: 2;
+        }
+        .input-wrapper .right-icon {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #b3c7e6;
+            font-size: 18px;
+            z-index: 2;
+            cursor: pointer;
+        }
+        .input-wrapper input,
+        .input-wrapper select {
+            width: 100%;
+            padding: 16px 48px 16px 48px;
+            border-radius: 16px;
+            border: 2px solid #b3c7e6;
+            background: #f3f6fb;
+            font-size: 15px;
+            color: #2d3a4b;
+            box-sizing: border-box;
+        }
+        .input-wrapper select {
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background: #f3f6fb;
+        }
+        .input-wrapper input:focus,
+        .input-wrapper select:focus {
+            outline: none;
+            border-color: #7b9acc;
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(123, 154, 204, 0.10);
+        }
+        .input-wrapper input::placeholder {
+            color: #b3c7e6;
+            font-weight: 400;
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 16px 48px 16px 48px;
+            border: 2px solid #b3c7e6;
+            border-radius: 16px;
+            font-size: 15px;
+            background: #f3f6fb;
+            color: #2d3a4b;
+            cursor: pointer;
+            appearance: none;
+            font-weight: 400;
+            text-align: center;
+        }
+
+        .form-select:focus {
+            outline: none;
+            border-color: #7b9acc;
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(123, 154, 204, 0.10);
+        }
+
+        .captcha-group {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            position: relative;
+        }
+
+        .captcha-group i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #5c7fa3;
+            font-size: 16px;
+            z-index: 2;
+        }
+
+        .captcha-input {
+            flex: 1;
+            padding: 16px 16px 16px 48px;
+            border: 2px solid #b3c7e6;
+            border-radius: 16px;
+            font-size: 15px;
+            background: #f3f6fb;
+            color: #2d3a4b;
+            font-weight: 400;
+        }
+
+        .captcha-input:focus {
+            outline: none;
+            border-color: #7b9acc;
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(123, 154, 204, 0.10);
+        }
+
+        .captcha-img {
+            width: 100px;
+            height: 52px;
+            border-radius: 12px;
+            cursor: pointer;
+            border: 2px solid #b3c7e6;
+            transition: all 0.3s ease;
+            background: #f3f6fb;
+        }
+
+        .captcha-img:hover {
+            border-color: #7b9acc;
+            transform: scale(1.02);
+            box-shadow: 0 4px 12px rgba(123, 154, 204, 0.18);
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #b3c7e6;
+            cursor: pointer;
+            font-size: 16px;
+            transition: color 0.3s ease;
+            z-index: 3;
+        }
+
+        .password-toggle:hover {
+            color: #5c7fa3;
+        }
+
+        .forgot-password {
+            text-align: right;
+            margin-bottom: 24px;
+        }
+
+        .forgot-password a {
+            color: #5c7fa3;
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.3s ease;
+            font-weight: 500;
+        }
+
+        .forgot-password a:hover {
+            color: #2d3a4b;
+            text-decoration: underline;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 16px 32px 16px 24px;
+            background: #6D9FEEF4 !important;
+            border: none;
+            border-radius: 16px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(109, 159, 238, 0.22);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .login-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .login-btn:hover::before {
+            left: 100%;
+        }
+
+        .login-btn:hover {
+            background: #4a7fd8 !important;
+            box-shadow: 0 6px 20px rgba(109, 159, 238, 0.32);
+            transform: translateY(-2px);
+        }
+
+        .login-btn:active {
+            transform: translateY(0);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: rgba(45, 58, 75, 0.7);
+            font-size: 13px;
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            font-weight: 400;
+        }
+
+        .footer a {
+            color: rgba(45, 58, 75, 0.8);
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 480px) {
+            .login-container {
+                width: 90%;
+                margin: 20px;
+            }
+
+            .login-header {
+                padding: 30px 20px;
+            }
+
+            .login-form {
+                padding: 30px 20px 20px;
+            }
+
+            .login-header h2 {
+                font-size: 24px;
+            }
+        }
+
+        input:-webkit-autofill {
+            -webkit-box-shadow: 0 0 0 1000px #f3f6fb inset !important;
+        }
+
+        input:-webkit-autofill:focus {
+            -webkit-box-shadow: 0 0 0 1000px white inset !important;
+        }
+    </style>
+</head>
+<body>
+<div class="main-flex-container" style="display:flex;min-height:100vh;align-items:center;justify-content:center;background:none;">
+    <div class="login-welcome-box" style="display:flex;flex-direction:row;width:820px;min-height:520px;background:rgba(255,255,255,0.92);border-radius:32px;box-shadow:0 20px 40px rgba(92,127,163,0.12),0 8px 16px rgba(92,127,163,0.06);overflow:hidden;">
+        <!-- 左侧登录表单 -->
+        <div class="login-container" style="width:400px;min-width:340px;box-shadow:none;margin:0;display:flex;flex-direction:column;justify-content:center;">
+            <div class="login-header">
+                <h2 style="font-size:22px;"><i class="fa fa-home"></i> 智慧医养大数据后台管理系统</h2>
+                <p style="font-size:15px;">颐而居养老院</p>
+            </div>
+            <!-- 登录方式切换 -->
+            <div style="display:flex;justify-content:center;gap:24px;margin:18px 0 8px 0;">
+                <span id="tab-account" class="login-tab-btn" style="cursor:pointer;font-weight:600;font-size:16px;color:#7b9acc;border-bottom:2px solid #7b9acc;padding-bottom:2px;">账号登录</span>
+                <span id="tab-phone" class="login-tab-btn" style="cursor:pointer;font-weight:600;font-size:16px;color:#b3c7e6;">手机号登录</span>
+            </div>
+            <form class="layui-form login-form" id="loginForm" action="javascript:void(0);">
+                <div id="accountLoginBox">
+                    <div class="form-group">
+                        <div class="input-wrapper">
+                            <i class="fa fa-user left-icon"></i>
+                            <input type="text" name="username" lay-verify="required" placeholder="请输入登录账号" autocomplete="off" maxlength="24" class="form-input"/>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="input-wrapper">
+                            <i class="fa fa-lock left-icon"></i>
+                            <input type="password" name="password" lay-verify="required" placeholder="请输入密码" autocomplete="off" maxlength="20" class="form-input"/>
+                            <i class="fa fa-eye password-toggle right-icon" id="passwordToggle"></i>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="input-wrapper">
+                            <i class="fa fa-users left-icon"></i>
+                            <select name="power" id="power" lay-verify="required" class="form-select">
+                                <option value="0" style="padding-left: 16px;">超级管理员</option>
+                                <option value="1">管理员</option>
+                                <option value="2">用户</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="captcha-group">
+                            <i class="fa fa-shield"></i>
+                            <input type="text" name="captcha" placeholder="请输入验证码" autocomplete="off" maxlength="4" class="captcha-input"/>
+                            <img th:src="@{/captcha/getCode(type=char)}" class="captcha-img" id="captchaImageAccount"/>
+                        </div>
+                    </div>
+                </div>
+                <div id="phoneLoginBox" style="display:none;">
+                    <div class="form-group">
+                        <div class="input-wrapper">
+                            <i class="fa fa-mobile left-icon"></i>
+                            <input type="text" name="phone" lay-verify="required" placeholder="请输入手机号" autocomplete="off" maxlength="20" class="form-input"/>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="input-wrapper">
+                            <i class="fa fa-lock left-icon"></i>
+                            <input type="password" name="phonePwd" lay-verify="required" placeholder="请输入密码" autocomplete="off" maxlength="20" class="form-input"/>
+                            <i class="fa fa-eye password-toggle right-icon" id="phonePasswordToggle"></i>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="input-wrapper">
+                            <i class="fa fa-users left-icon"></i>
+                            <select name="power" id="powerPhone" lay-verify="required" class="form-select">
+                                <option value="0" style="padding-left: 16px;">超级管理员</option>
+                                <option value="1">管理员</option>
+                                <option value="2">用户</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="captcha-group">
+                            <i class="fa fa-shield"></i>
+                            <input type="text" name="captcha" placeholder="请输入验证码" autocomplete="off" maxlength="4" class="captcha-input"/>
+                            <img th:src="@{/captcha/getCode(type=char)}" class="captcha-img" id="captchaImagePhone"/>
+                        </div>
+                    </div>
+                </div>
+                <div class="forgot-password">
+                    <a href="javascript:" class="forget-password">忘记密码？请联系管理员</a>
+                </div>
+                <button class="login-btn" lay-submit lay-filter="login">
+                    <i class="fa fa-sign-in"></i> 立即登录
+                </button>
+                <!-- 其他登录方式 -->
+                <div class="other-login-methods" style="margin-top: 24px; text-align: center;">
+                    <span style="color: #b3c7e6; font-size: 14px;">其他登录方式</span>
+                    <div style="margin-top: 12px; display: flex; justify-content: center; gap: 32px;">
+                        <div class="login-icon-btn" id="faceLoginBtn" title="人脸识别登录"
+                             style="width:48px;height:48px;border-radius:50%;background:#e3eaf6;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px #b3c7e633;cursor:pointer;transition:box-shadow 0.2s;">
+                            <i class="fa fa-user-circle" style="font-size: 24px; color: #7b9acc;"></i>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <!-- 右侧欢迎区 -->
+        <div class="welcome-panel" style="flex:1;min-width:320px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,255,255,0.18);border-radius:0 32px 32px 0;">
+            <div style="padding:48px 32px;text-align:center;">
+                <h1 style="font-size:2.2rem;color:#2d3a4b;font-weight:700;margin-bottom:18px;">欢迎登录</h1>
+                <h2 style="font-size:1.3rem;color:#7b9acc;font-weight:500;margin-bottom:12px;">智慧医养大数据后台管理系统</h2>
+                <div style="font-size:1.1rem;color:#5c7fa3;margin-bottom:24px;">颐而居养老院</div>
+                <div style="font-size:1rem;color:#b3c7e6;">为您的智慧养老服务保驾护航</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="footer">
+    <span>© 2024 养老院管理系统 | 技术支持</span>
+</div>
+
+<script th:src="@{/static/lib/layui-v2.5.5/layui.js}" charset="utf-8"></script>
+<script>
+    layui.use(['form','jquery','layer'], function () {
+        const $ = layui.jquery,
+            form = layui.form,
+            layer = layui.layer;
+
+        // 登录方式切换
+        $('#tab-account').on('click', function(){
+            $('#tab-account').css({color:'#7b9acc','border-bottom':'2px solid #7b9acc'});
+            $('#tab-phone').css({color:'#b3c7e6','border-bottom':'none'});
+            $('#accountLoginBox').show();
+            $('#phoneLoginBox').hide();
+            // 清空所有输入框
+            $('#loginForm input').val('');
+            $('#power').val('0');
+            // 刷新验证码
+            refreshCaptchaAccount();
+            // 只保留账号登录区域的lay-verify
+            $('#accountLoginBox input, #accountLoginBox select').attr('lay-verify', 'required');
+            $('#phoneLoginBox input, #phoneLoginBox select').removeAttr('lay-verify');
+        });
+        $('#tab-phone').on('click', function(){
+            $('#tab-phone').css({color:'#7b9acc','border-bottom':'2px solid #7b9acc'});
+            $('#tab-account').css({color:'#b3c7e6','border-bottom':'none'});
+            $('#accountLoginBox').hide();
+            $('#phoneLoginBox').show();
+            // 清空所有输入框
+            $('#loginForm input').val('');
+            $('#powerPhone').val('2');
+            // 刷新验证码
+            refreshCaptchaPhone();
+            // 只保留手机号登录区域的lay-verify
+            $('#phoneLoginBox input, #phoneLoginBox select').attr('lay-verify', 'required');
+            $('#accountLoginBox input, #accountLoginBox select').removeAttr('lay-verify');
+        });
+        // 默认账号登录
+        $('#tab-account').click();
+        // 密码显示/隐藏切换（账号登录）
+        $('#passwordToggle').on('click', function () {
+            const passwordInput = $("input[name='password']");
+            const icon = $(this);
+            if (passwordInput.attr('type') === 'password') {
+                passwordInput.attr('type', 'text');
+                icon.removeClass('fa-eye').addClass('fa-eye-slash');
+            } else {
+                passwordInput.attr('type', 'password');
+                icon.removeClass('fa-eye-slash').addClass('fa-eye');
+            }
+        });
+        // 密码显示/隐藏切换（手机号登录）
+        $('#phonePasswordToggle').on('click', function () {
+            const passwordInput = $("input[name='phonePwd']");
+            const icon = $(this);
+            if (passwordInput.attr('type') === 'password') {
+                passwordInput.attr('type', 'text');
+                icon.removeClass('fa-eye').addClass('fa-eye-slash');
+            } else {
+                passwordInput.attr('type', 'password');
+                icon.removeClass('fa-eye-slash').addClass('fa-eye');
+            }
+        });
+        // 进行登录操作
+        form.on('submit(login)', function (data) {
+            // 手机号登录时，赋值username/password/power/captcha
+            if($('#phoneLoginBox').is(':visible')){
+                data.field.username = data.field.phone;
+                data.field.password = data.field.phonePwd;
+                data.field.power = $('#powerPhone').val();
+                // 关键：只取手机号区域验证码
+                data.field.captcha = $('#phoneLoginBox input[name="captcha"]').val();
+                // 清空账号登录相关字段，避免多余字段传递
+                data.field.phone = undefined;
+                data.field.phonePwd = undefined;
+            } else {
+                data.field.power = $('#power').val();
+                // 关键：只取账号区域验证码
+                data.field.captcha = $('#accountLoginBox input[name="captcha"]').val();
+                // 清空手机号登录相关字段，避免多余字段传递
+                data.field.phone = undefined;
+                data.field.phonePwd = undefined;
+            }
+            $.ajax({
+                url:'/root/loginIn',
+                data:data.field,
+                type:"post",
+                dataType:'json',
+                success:function(result){
+                    if(result.code==0){
+                        layer.msg(result.msg,{icon:1,time:1000},function(){
+                            location.href = "/indexR";
+                        })
+                    }else if(result.code==1){
+                        layer.msg(result.msg,{icon:1,time:1000},function(){
+                            location.href = "/indexA";
+                        })
+                    }else if(result.code==2){
+                        layer.msg(result.msg,{icon:1,time:1000},function(){
+                            location.href = "/indexU";
+                        })
+                    }
+                    else{
+                        layer.msg(result.msg,{icon:2,time:1000},function(){
+                            if($('#phoneLoginBox').is(':visible')){
+                                refreshCaptchaPhone();
+                            } else {
+                                refreshCaptchaAccount();
+                            }
+                            $("input[name='captcha']").val('');
+                        });
+                    }
+                }
+            });
+            return false;
+        });
+        $('.forget-password').click(function (){
+            layer.alert('<p>请联系管理员！</p><p> QQ:446783737 </p><p>微信：12345679</p><p>电话：18380565977</p>')
+        })
+        // 刷新验证码图片函数
+        function refreshCaptchaAccount() {
+            document.getElementById("captchaImageAccount").src = "/captcha/getCode?type=char&t=" + new Date().getTime();
+        }
+        function refreshCaptchaPhone() {
+            document.getElementById("captchaImagePhone").src = "/captcha/getCode?type=char&t=" + new Date().getTime();
+        }
+        $("#captchaImageAccount").click(refreshCaptchaAccount);
+        $("#captchaImagePhone").click(refreshCaptchaPhone);
+        // 其他登录方式：人脸识别
+        $('#faceLoginBtn').on('click', function () {
+            // 弹窗摄像头采集（美化）
+            layer.open({
+                type: 1,
+                title: '<span style="font-size:18px;color:#2d3a4b;font-weight:600;">人脸识别登录</span>',
+                area: ['400px', '480px'],
+                shadeClose: true,
+                closeBtn: 1,
+                skin: 'face-login-modal',
+                content: `<div style='padding:24px 8px 0 8px;text-align:center;'>
+                    <div style='margin-bottom:18px;font-size:16px;color:#7b9acc;'>请正对摄像头，采集清晰的人脸照片</div>
+                    <video id='faceVideo' width='320' height='240' autoplay style='border-radius:16px;background:#e3eaf6;box-shadow:0 2px 12px #b3c7e655;transform:scaleX(-1);'></video>
+                    <canvas id='faceCanvas' width='320' height='240' style='display:none;'></canvas>
+                    <div style='margin-top:24px;'>
+                        <button id='captureFaceBtn' style='padding:10px 32px;border:none;border-radius:12px;background:#6D9FEEF4;color:#fff;font-size:17px;font-weight:600;cursor:pointer;box-shadow:0 2px 8px #b3c7e633;'>采集并登录</button>
+                    </div>
+                </div>`
+            });
+            // 启动摄像头
+            setTimeout(function(){
+                const video = document.getElementById('faceVideo');
+                if(navigator.mediaDevices && navigator.mediaDevices.getUserMedia){
+                    navigator.mediaDevices.getUserMedia({ video: true }).then(function(stream){
+                        video.srcObject = stream;
+                        video.play();
+                    });
+                }
+            }, 300);
+            // 采集并上传
+            $(document).off('click', '#captureFaceBtn').on('click', '#captureFaceBtn', function(){
+                const video = document.getElementById('faceVideo');
+                const canvas = document.getElementById('faceCanvas');
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(video, 0, 0, 320, 240);
+                const imgData = canvas.toDataURL('image/jpeg');
+                // 关闭摄像头
+                if(video.srcObject){
+                    video.srcObject.getTracks().forEach(track => track.stop());
+                }
+                // 上传到后端
+                $.ajax({
+                    url: '/root/api/face-login',
+                    type: 'POST',
+                    data: JSON.stringify({ image: imgData }),
+                    contentType: 'application/json',
+                    success: function(res){
+                        if(res && (res.code === 0 || res.code === 1 || res.code === 2) && res.redirect){
+                            layer.msg('人脸识别登录成功！');
+                            setTimeout(function(){ location.href = res.redirect; }, 1000);
+                        }else{
+                            layer.msg(res && res.msg ? res.msg : '人脸识别失败');
+                        }
+                    },
+                    error: function(){
+                        layer.msg('人脸识别服务异常');
+                    }
+                });
+            });
+        });
+    });
+</script>
+</body>
+</html>

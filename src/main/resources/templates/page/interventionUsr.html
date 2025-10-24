@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <head th:include="commom::title('养老院后台管理系统')"></head>
+    <link rel="stylesheet" th:href="@{/static/css/public.css}" />
+    <style>
+        body {
+            background: linear-gradient(135deg, #f8fafc 0%, #e0e7ef 100%);
+        }
+        .layuimini-main {
+            max-width: 1200px;
+            margin: 30px auto;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.12);
+            border-radius: 18px;
+            background: #fff;
+            padding: 32px 24px 24px 24px;
+        }
+        .layui-field-title {
+            border: none;
+            margin-bottom: 24px;
+        }
+        .layui-field-title legend {
+            font-size: 2rem;
+            color: #1e9fff;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+        .layui-card {
+            border-radius: 14px;
+            box-shadow: 0 2px 12px 0 rgba(30, 159, 255, 0.06);
+            border: none;
+            margin-bottom: 18px;
+            background: #fafdff;
+        }
+        .layui-card-header {
+            font-size: 1.15rem;
+            font-weight: 600;
+            background: linear-gradient(90deg, #e3f2fd 0%, #fafdff 100%);
+            border-radius: 14px 14px 0 0;
+            padding: 16px 20px;
+            color: #333;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .layui-card-body {
+            padding: 18px 22px 18px 22px;
+            font-size: 1rem;
+            color: #444;
+        }
+        #cardTitle {
+            font-size: 1.35rem;
+            color: #1e9fff;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+        #noData {
+            background: #f6f8fa;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px 0 rgba(30, 159, 255, 0.04);
+            padding: 60px 0 40px 0 !important;
+        }
+        #noData i {
+            font-size: 60px !important;
+            color: #b0bec5 !important;
+        }
+        #noDataMessage, #noData p {
+            color: #90a4ae !important;
+            font-size: 1.1rem;
+        }
+        .layui-progress-big {
+            height: 18px;
+            border-radius: 9px;
+            background: #e3f2fd;
+        }
+        .layui-progress-bar {
+            border-radius: 9px;
+            background: linear-gradient(90deg, #1e9fff 0%, #4fc3f7 100%);
+            box-shadow: 0 2px 8px 0 rgba(30, 159, 255, 0.10);
+        }
+        #effectivenessScore {
+            font-size: 2.5rem !important;
+            color: #1e9fff !important;
+            text-shadow: 0 2px 8px #e3f2fd;
+        }
+        .layui-badge.layui-bg-green {
+            background: linear-gradient(90deg, #43e97b 0%, #38f9d7 100%) !important;
+            color: #fff !important;
+            font-size: 1rem;
+            padding: 6px 18px;
+            border-radius: 16px;
+        }
+        .layui-badge.layui-bg-orange {
+            background: linear-gradient(90deg, #ffb347 0%, #ffcc33 100%) !important;
+            color: #fff !important;
+            font-size: 1rem;
+            padding: 6px 18px;
+            border-radius: 16px;
+        }
+        .layui-badge.layui-bg-gray {
+            background: linear-gradient(90deg, #bdbdbd 0%, #e0e0e0 100%) !important;
+            color: #fff !important;
+            font-size: 1rem;
+            padding: 6px 18px;
+            border-radius: 16px;
+        }
+        @media (max-width: 768px) {
+            .layuimini-main {
+                padding: 10px 2px;
+            }
+            .layui-card-body {
+                padding: 10px 6px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<!--<div class="layuimini-container">-->
+    <div class="layuimini-main">
+
+<!--        <fieldset class="layui-field-title">-->
+<!--            <legend>个人健康干预方案</legend>-->
+<!--        </fieldset>-->
+
+        <div id="interventionContent" style="padding: 20px;">
+            <div class="layui-card">
+                <div class="layui-card-header">
+                    <h3 id="cardTitle">健康干预方案详情</h3>
+                </div>
+                <div class="layui-card-body">
+                    <div id="noData" style="text-align: center; padding: 50px; display: none;">
+                        <i class="layui-icon layui-icon-face-cry" style="font-size: 50px; color: #ccc;"></i>
+                        <p id="noDataMessage" style="color: #999; margin-top: 10px;">暂无健康干预方案</p>
+                        <p style="color: #999;">请联系管理员为您制定个性化健康方案</p>
+                    </div>
+
+                    <div id="interventionData" style="display: none;">
+                        <div class="layui-row layui-col-space15">
+                            <div class="layui-col-md6">
+                                <div class="layui-card">
+                                    <div class="layui-card-header">
+                                        <i class="layui-icon layui-icon-heart-fill" style="color: #ff5722;"></i>
+                                        干预目标
+                                    </div>
+                                    <div class="layui-card-body">
+                                        <p id="interventionGoal" style="line-height: 1.8;"></p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="layui-col-md6">
+                                <div class="layui-card">
+                                    <div class="layui-card-header">
+                                        <i class="layui-icon layui-icon-chart" style="color: #009688;"></i>
+                                        效果评分
+                                    </div>
+                                    <div class="layui-card-body">
+                                        <div style="text-align: center;">
+                                            <span id="effectivenessScore" style="font-size: 36px; font-weight: bold; color: #009688;">0</span>
+                                            <span style="font-size: 18px; color: #666;">/100</span>
+                                        </div>
+                                        <div style="margin-top: 10px;">
+                                            <div class="layui-progress layui-progress-big">
+                                                <div id="progressBar" class="layui-progress-bar" lay-percent="0%"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="layui-row layui-col-space15" style="margin-top: 15px;">
+                            <div class="layui-col-md12">
+                                <div class="layui-card">
+                                    <div class="layui-card-header">
+                                        <i class="layui-icon layui-icon-templeate-1" style="color: #ffb800;"></i>
+                                        饮食建议
+                                    </div>
+                                    <div class="layui-card-body">
+                                        <p id="dietSuggestion" style="line-height: 1.8;"></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="layui-row layui-col-space15" style="margin-top: 15px;">
+                            <div class="layui-col-md12">
+                                <div class="layui-card">
+                                    <div class="layui-card-header">
+                                        <i class="layui-icon layui-icon-senior" style="color: #1e9fff;"></i>
+                                        运动计划
+                                    </div>
+                                    <div class="layui-card-body">
+                                        <p id="exercisePlan" style="line-height: 1.8;"></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="layui-row layui-col-space15" style="margin-top: 15px;">
+                            <div class="layui-col-md6">
+                                <div class="layui-card">
+                                    <div class="layui-card-header">
+                                        <i class="layui-icon layui-icon-flag" style="color: #ff5722;"></i>
+                                        方案状态
+                                    </div>
+                                    <div class="layui-card-body">
+                                        <span id="status" class="layui-badge layui-bg-green">进行中</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="layui-col-md6">
+                                <div class="layui-card">
+                                    <div class="layui-card-header">
+                                        <i class="layui-icon layui-icon-time" style="color: #666;"></i>
+                                        更新时间
+                                    </div>
+                                    <div class="layui-card-body">
+                                        <p id="updateTime" style="color: #666;"></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="layui-row layui-col-space15" style="margin-top: 15px;">
+                            <div class="layui-col-md12">
+                                <div class="layui-card">
+                                    <div class="layui-card-header">
+                                        <i class="layui-icon layui-icon-edit" style="color: #666;"></i>
+                                        调整说明
+                                    </div>
+                                    <div class="layui-card-body">
+                                        <p id="adjustmentNotes" style="line-height: 1.8; color: #666;"></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+<!--</div>-->
+<script th:src="@{/static/lib/layui-v2.5.5/layui.js}" charset="utf-8"></script>
+<script>
+    layui.use(['element', 'layer'], function () {
+        const $ = layui.jquery,
+            element = layui.element,
+            layer = layui.layer;
+
+        // 加载个人健康干预方案（不需要传参数，后端会自动获取当前登录用户信息）
+        loadInterventionPlan();
+
+        function loadInterventionPlan() {
+            $.get('/root/interventionUsr', function(res) {
+                console.log('接口返回数据:', res); // 添加调试日志
+                if (res.code === 0 && res.data) {
+                    const data = res.data;
+                    console.log('开始显示数据:', data); // 添加调试日志
+                    // 更新标题显示老人姓名
+                    $('#cardTitle').text(data.name + ' - 健康干预方案详情');
+
+                    $('#interventionGoal').text(data.interventionGoal || '暂无目标');
+                    $('#effectivenessScore').text(data.effectivenessScore || 0);
+                    $('#dietSuggestion').text(data.dietSuggestion || '暂无饮食建议');
+                    $('#exercisePlan').text(data.exercisePlan || '暂无运动计划');
+                    $('#status').text(data.status || '未知');
+                    $('#updateTime').text(data.updateTime || '暂无');
+                    $('#adjustmentNotes').text(data.adjustmentNotes || '暂无调整说明');
+
+                    // 设置进度条
+                    const score = data.effectivenessScore || 0;
+                    $('#progressBar').attr('lay-percent', score + '%');
+                    element.progress('progressBar', score + '%');
+
+                    // 根据状态设置颜色
+                    const statusElement = $('#status');
+                    statusElement.removeClass('layui-bg-green layui-bg-orange layui-bg-gray');
+                    if (data.status === '进行中') {
+                        statusElement.addClass('layui-bg-green');
+                    } else if (data.status === '已暂停') {
+                        statusElement.addClass('layui-bg-orange');
+                    } else if (data.status === '已完成') {
+                        statusElement.addClass('layui-bg-gray');
+                    }
+
+                    $('#interventionData').show();
+                } else {
+                    console.log('未找到数据或返回错误:', res); // 添加调试日志
+                    // 根据错误信息显示不同的提示
+                    if (res.msg) {
+                        $('#noDataMessage').text(res.msg);
+                        if (res.msg.includes('未关联老人信息')) {
+                            $('#noDataMessage').text('您的账户未关联老人信息，请联系管理员进行关联');
+                        } else if (res.msg.includes('用户信息不存在')) {
+                            $('#noDataMessage').text('用户信息异常，请重新登录');
+                        } else if (res.msg.includes('用户未登录')) {
+                            $('#noDataMessage').text('请先登录系统');
+                        }
+                    } else {
+                        $('#noDataMessage').text('暂无健康干预方案');
+                    }
+                    $('#noData').show();
+                }
+            }).fail(function() {
+                $('#noDataMessage').text('网络连接失败，请稍后重试');
+                $('#noData').show();
+            });
+        }
+    });
+</script>
+</body>
+</html>

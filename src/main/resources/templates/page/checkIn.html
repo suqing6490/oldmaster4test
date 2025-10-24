@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>入住费用 - 颐而居养老院</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: '微软雅黑', Arial, sans-serif;
+            background: #f6f8fa;
+        }
+        .main-container {
+            width: 100vw;
+            min-height: 100vh;
+            box-sizing: border-box;
+            background: #f6f8fa;
+        }
+        .section-title {
+            font-size: 32px;
+            font-weight: bold;
+            color: #222;
+            margin: 36px 0 32px 0;
+            text-align: center;
+        }
+        .room-list {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 32px;
+            justify-content: space-between;
+        }
+        .room-card {
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 2px 12px #d0e2fa;
+            padding: 32px 32px 24px 32px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            min-width: 340px;
+            max-width: 420px;
+            margin-left: 0;
+        }
+        .room-card img {
+            height: 220px;
+            width: 100%;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-bottom: 18px;
+        }
+        .room-title {
+            font-size: 26px;
+            font-weight: bold;
+            color: #2176c1;
+            margin-bottom: 10px;
+        }
+        .room-desc {
+            font-size: 16px;
+            color: #4a6073;
+            margin-bottom: 14px;
+        }
+        .room-features {
+            display: flex;
+            gap: 18px;
+            margin-bottom: 14px;
+        }
+        .room-feature {
+            display: flex;
+            align-items: center;
+            font-size: 15px;
+            color: #2176c1;
+            background: #eaf3fb;
+            border-radius: 8px;
+            padding: 4px 10px;
+        }
+        .room-feature span {
+            font-size: 20px;
+            margin-right: 6px;
+        }
+        .room-price {
+            font-size: 20px;
+            color: #e67e22;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .room-contact {
+            font-size: 15px;
+            color: #2176c1;
+            margin-bottom: 10px;
+        }
+        @media (max-width: 900px) {
+            .room-list { flex-direction: column; gap: 18px; }
+            .room-card { max-width: 98vw; min-width: 90vw; padding: 18px 8px 14px 8px; }
+        }
+    </style>
+</head>
+<body>
+<div class="main-container">
+    <div class="section-title">房型与入住费用</div>
+    <div class="room-list">
+        <!-- 高级双人间 -->
+        <div class="room-card">
+            <img src="/static/images/room1.png" alt="高级双人间"/>
+            <div class="room-title">高级双人间</div>
+            <div class="room-desc">宽敞明亮，适合两位长者共同居住，配备独立卫浴与大衣柜。</div>
+            <div class="room-features">
+                <div class="room-feature"><span>🛏️</span>双人床</div>
+                <div class="room-feature"><span>🚿</span>独立卫浴</div>
+                <div class="room-feature"><span>🧳</span>大衣柜</div>
+            </div>
+            <div class="room-price">￥20000 / 年</div>
+            <div class="room-contact">400-005-8899<br/>北京市东燕郊经济技术开发区思善兰路</div>
+        </div>
+        <!-- 护理单人间 -->
+        <div class="room-card">
+            <img src="/static/images/room2.png" alt="护理单人间"/>
+            <div class="room-title">护理单人间</div>
+            <div class="room-desc">专业护理床，适合需要医疗护理的长者，配备护理设施。</div>
+            <div class="room-features">
+                <div class="room-feature"><span>🛏️</span>护理床</div>
+                <div class="room-feature"><span>👩‍⚕️</span>专业护理</div>
+                <div class="room-feature"><span>🩺</span>医疗设备</div>
+            </div>
+            <div class="room-price">￥21000 / 年</div>
+            <div class="room-contact">400-005-8899<br/>北京市东燕郊经济技术开发区思善兰路</div>
+        </div>
+        <!-- 温馨单人间 -->
+        <div class="room-card">
+            <img src="/static/images/room3.png" alt="温馨单人间"/>
+            <div class="room-title">温馨单人间</div>
+            <div class="room-desc">独立空间，温馨舒适，适合喜欢安静的长者。</div>
+            <div class="room-features">
+                <div class="room-feature"><span>🛏️</span>单人床</div>
+                <div class="room-feature"><span>🌳</span>窗外美景</div>
+                <div class="room-feature"><span>📺</span>独立电视</div>
+            </div>
+            <div class="room-price">￥22000 / 年</div>
+            <div class="room-contact">400-005-8899<br/>北京市东燕郊经济技术开发区思善兰路</div>
+        </div>
+        <!-- 多人护理间 -->
+        <div class="room-card">
+            <img src="/static/images/room4.png" alt="多人护理间"/>
+            <div class="room-title">多人护理间</div>
+            <div class="room-desc">多床位，适合需要集体照护的长者，方便护理团队管理。</div>
+            <div class="room-features">
+                <div class="room-feature"><span>🛏️</span>多床位</div>
+                <div class="room-feature"><span>👩‍⚕️</span>集体照护</div>
+                <div class="room-feature"><span>🌞</span>采光充足</div>
+            </div>
+            <div class="room-price">￥23000 / 年</div>
+            <div class="room-contact">400-005-8899<br/>北京市东燕郊经济技术开发区思善兰路</div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

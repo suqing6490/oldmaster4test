@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <head th:include="commom::title('申请外出')"></head>
+    <link rel="stylesheet" th:href="@{/static/lib/layui-v2.5.5/css/layui.css}" />
+    <link rel="stylesheet" th:href="@{/static/lib/font-awesome-4.7.0/css/font-awesome.min.css}" />
+    <style>
+        body {
+            background: linear-gradient(120deg, #a1c4fd 0%, #c2e9fb 100%);
+            min-height: 100vh;
+        }
+        .goout-card {
+            max-width: 420px;
+            margin: 48px auto;
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 4px 24px rgba(123,154,204,0.13);
+            padding: 36px 32px 24px 32px;
+        }
+        .goout-card h3 {
+            text-align: center;
+            color: #4a7fd8;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 28px;
+            letter-spacing: 2px;
+        }
+        .goout-form-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 22px;
+            position: relative;
+        }
+        .goout-form-row i {
+            color: #7b9acc;
+            font-size: 1.1rem;
+            margin-right: 10px;
+            min-width: 22px;
+            text-align: center;
+        }
+        .goout-form-label {
+            width: 80px;
+            color: #4a5568;
+            font-weight: 500;
+        }
+        .goout-form-input {
+            flex: 1;
+            border: 2px solid #b3c7e6;
+            border-radius: 12px;
+            padding: 10px 14px;
+            font-size: 1rem;
+            background: #f3f6fb;
+            color: #2d3a4b;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .goout-form-input:focus {
+            border-color: #7b9acc;
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(123,154,204,0.10);
+            outline: none;
+        }
+        .goout-btn-row {
+            text-align: center;
+            margin-top: 18px;
+        }
+        .goout-btn {
+            width: 48%;
+            padding: 12px 0;
+            background: #6D9FEEF4;
+            color: #fff;
+            border: none;
+            border-radius: 14px;
+            font-size: 1.08rem;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(109,159,238,0.18);
+            transition: background 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin: 0 18px;
+        }
+        .goout-btn:hover {
+            background: #4a7fd8;
+            box-shadow: 0 6px 20px rgba(109,159,238,0.28);
+        }
+        @media (max-width: 500px) {
+            .goout-card { padding: 18px 4px; }
+            .goout-form-label { width: 60px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="goout-card">
+    <h3><i class="fa fa-sign-out"></i> 申请外出</h3>
+    <form class="layui-form layui-form-pane" id="applyForm">
+        <div class="goout-form-row">
+            <i class="fa fa-info-circle"></i>
+            <span class="goout-form-label">事件</span>
+            <input type="text" name="event" lay-verify="required" placeholder="请输入外出事件" class="goout-form-input">
+        </div>
+        <div class="goout-form-row">
+            <i class="fa fa-clock-o"></i>
+            <span class="goout-form-label">出去时间</span>
+            <input type="text" name="eventTime" lay-verify="required" placeholder="请输入出去时间" class="goout-form-input" id="eventTime">
+        </div>
+        <div class="goout-form-row">
+            <i class="fa fa-calendar-check-o"></i>
+            <span class="goout-form-label">回来时间</span>
+            <input type="text" name="backTime" lay-verify="required" placeholder="请输入回来时间" class="goout-form-input" id="backTime">
+        </div>
+        <div class="goout-btn-row">
+            <button class="goout-btn" lay-submit lay-filter="applyBtn"><i class="fa fa-paper-plane"></i> 提交申请</button>
+            <button type="reset" class="goout-btn" style="background:#e3eaf6;color:#4a7fd8;"><i class="fa fa-refresh"></i> 重置</button>
+        </div>
+    </form>
+</div>
+
+<script th:src="@{/static/lib/layui-v2.5.5/layui.js}" charset="utf-8"></script>
+<script>
+    layui.use(['form', 'layer', 'laydate'], function () {
+        const form = layui.form;
+        const layer = layui.layer;
+        const laydate = layui.laydate;
+        const $ = layui.$;
+
+        // 初始化日期选择器
+        laydate.render({
+            elem: '#eventTime',
+            type: 'datetime',
+            format: 'yyyy-MM-dd HH:mm:ss'
+        });
+
+        laydate.render({
+            elem: '#backTime',
+            type: 'datetime',
+            format: 'yyyy-MM-dd HH:mm:ss'
+        });
+
+        // 表单提交
+        form.on('submit(applyBtn)', function (data) {
+            $.ajax({
+                url: '/usr/applyGoOut',
+                data: data.field,
+                dataType: 'json',
+                type: 'post',
+                success: function (result) {
+                    if (result.code == 200) {
+                        layer.msg(result.msg, {icon: 1, time: 2000});
+                        $('#applyForm')[0].reset();
+                        setTimeout(function () {
+                            const index = parent.layer.getFrameIndex(window.name);
+                            parent.layer.close(index);
+                            window.parent.location.reload();
+                        }, 1000);
+                    } else {
+                        layer.msg(result.msg, {icon: 2, time: 2000});
+                    }
+                },
+                error: function () {
+                    layer.msg('提交失败，请重试', {icon: 2, time: 2000});
+                }
+            });
+            return false;
+        });
+    });
+</script>
+
+</body>
+</html> 

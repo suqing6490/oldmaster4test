@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC
+        "-//mybatis.org//DTD Config 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.sm.graduation.high.dao.HighRiskMapper">
+
+    <select id="listAll" resultType="HighRisk">
+        select * from high_risk
+        <where>
+            <if test="usr!=''">name like concat("%",#{usr},"%") </if>
+        </where>
+    </select>
+
+    <select id="getById" resultType="HighRisk">
+        select * from high_risk where id=#{id}
+    </select>
+
+    <insert id="insert" parameterType="HighRisk">
+        insert into high_risk(id, name, tel, high_case, sex, born, allergy, heart_rate, blood_pressure, blood_sugar, symptoms, temperature, diagnosis, suggestion, remark) 
+        values(#{id}, #{name}, #{tel}, #{highCase}, #{sex}, #{born}, #{allergy}, #{heartRate}, #{bloodPressure}, #{bloodSugar}, #{symptoms}, #{temperature}, #{diagnosis}, #{suggestion}, #{remark})
+    </insert>
+
+    <update id="update" parameterType="HighRisk">
+        update high_risk set name=#{name}, tel=#{tel}, high_case=#{highCase},sex=#{sex},born=#{born},height=#{height},weight=#{weight},blood_type=#{bloodType},allergy=#{allergy},heart_rate=#{heartRate},blood_pressure=#{bloodPressure},blood_sugar=#{bloodSugar},smoke=#{smoke} where id=#{id}
+    </update>
+
+    <delete id="delete" parameterType="Integer">
+        delete from high_risk where id=#{id}
+    </delete>
+
+    <select id="selectByName" resultType="HighRisk">
+        select id,name,tel,high_case from high_risk where name=#{name}
+    </select>
+
+    <resultMap id="highRiskMap" type="com.sm.graduation.high.pojo.HighRisk">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="tel" column="tel"/>
+        <result property="highCase" column="high_case"/>
+        <result property="sex" column="sex"/>
+        <result property="born" column="born"/>
+        <result property="height" column="height"/>
+        <result property="weight" column="weight"/>
+        <result property="bloodType" column="blood_type"/>
+        <result property="allergy" column="allergy"/>
+        <result property="heartRate" column="heart_rate"/>
+        <result property="bloodPressure" column="blood_pressure"/>
+        <result property="bloodSugar" column="blood_sugar"/>
+        <result property="smoke" column="smoke"/>
+    </resultMap>
+
+    <!--<select id="listAll" resultMap="highRiskMap">
+        select * from high_risk
+        <where>
+            <if test="usr!=''">name like concat('%',#{usr},'%')</if>
+        </where>
+    </select>-->
+
+</mapper>

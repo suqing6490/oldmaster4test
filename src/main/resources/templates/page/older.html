@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <head th:include="commom::title('养老院后台管理系统')"></head>
+    <link rel="stylesheet" th:href="@{/static/lib/layui-v2.5.5/css/layui.css}" />
+    <link rel="stylesheet" th:href="@{/static/lib/font-awesome-4.7.0/css/font-awesome.min.css}" />
+    <style>
+        body {
+            background: linear-gradient(120deg, #a1c4fd 0%, #c2e9fb 100%);
+            min-height: 100vh;
+        }
+        .family-card {
+            max-width: 480px;
+            margin: 40px auto;
+            background: #fff;
+            border-radius: 18px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.10);
+            padding: 36px 32px 24px 32px;
+            flex: 1;
+            margin: 20px;
+        }
+        .card-container {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .family-card h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2d3a4b;
+            margin-bottom: 24px;
+            letter-spacing: 2px;
+        }
+        .family-info-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .family-info-icon {
+            font-size: 1.1rem;
+            color: #4facfe;
+            width: 28px;
+            text-align: center;
+        }
+        .family-info-label {
+            width: 90px;
+            color: #888;
+            font-weight: 500;
+            font-size: 1rem;
+        }
+        .family-info-value {
+            flex: 1;
+            color: #222;
+            font-size: 1.08rem;
+            background: #f7f7f7;
+            border-radius: 6px;
+            padding: 7px 12px;
+            margin-left: 8px;
+        }
+        @media (max-width: 700px) {
+            .family-card { padding: 18px 6px; }
+            .family-info-label { width: 70px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="card-container">
+    <div class="family-card">
+        <h3><i class="fa fa-users"></i> 家人情况</h3>
+        <div class="family-info-row">
+            <span class="family-info-icon"><i class="fa fa-user"></i></span>
+            <span class="family-info-label">老人姓名</span>
+            <span class="family-info-value" th:text="${session.older?.name}"></span>
+        </div>
+        <div class="family-info-row">
+            <span class="family-info-icon"><i class="fa fa-venus-mars"></i></span>
+            <span class="family-info-label">性别</span>
+            <span class="family-info-value" th:text="${session.older?.sex}"></span>
+        </div>
+        <div class="family-info-row">
+            <span class="family-info-icon"><i class="fa fa-birthday-cake"></i></span>
+            <span class="family-info-label">出生年月</span>
+            <span class="family-info-value" th:text="${session.older?.born}"></span>
+        </div>
+        <div class="family-info-row">
+            <span class="family-info-icon"><i class="fa fa-arrows-v"></i></span>
+            <span class="family-info-label">身高(cm)</span>
+            <span class="family-info-value" th:text="${session.older?.height}"></span>
+        </div>
+        <div class="family-info-row">
+            <span class="family-info-icon"><i class="fa fa-balance-scale"></i></span>
+            <span class="family-info-label">体重(kg)</span>
+            <span class="family-info-value" th:text="${session.older?.weight}"></span>
+        </div>
+        <div class="family-info-row">
+            <span class="family-info-icon"><i class="fa fa-fire"></i></span>
+            <span class="family-info-label">抽烟</span>
+            <span class="family-info-value" th:text="${session.older?.smoke}"></span>
+        </div>
+        <div class="family-info-row">
+            <span class="family-info-icon"><i class="fa fa-tint"></i></span>
+            <span class="family-info-label">血型</span>
+            <span class="family-info-value" th:text="${session.older?.bloodType}"></span>
+        </div>
+        <div class="family-info-row">
+            <span class="family-info-icon"><i class="fa fa-leaf"></i></span>
+            <span class="family-info-label">过敏</span>
+            <span class="family-info-value" th:text="${session.older?.allergy}"></span>
+        </div>
+        <div class="family-info-row">
+            <span class="family-info-icon"><i class="fa fa-bed"></i></span>
+            <span class="family-info-label">寝室号</span>
+            <span class="family-info-value" th:text="${session.older?.dorm?.dormitory}"></span>
+        </div>
+        <div class="family-info-row">
+            <span class="family-info-icon"><i class="fa fa-heartbeat"></i></span>
+            <span class="family-info-label">心率</span>
+            <span class="family-info-value" th:text="${session.older?.heartRate}"></span>
+        </div>
+        <div class="family-info-row">
+            <span class="family-info-icon"><i class="fa fa-tachometer"></i></span>
+            <span class="family-info-label">血压</span>
+            <span class="family-info-value" th:text="${session.older?.bloodPressure}"></span>
+        </div>
+        <div class="family-info-row">
+            <span class="family-info-icon"><i class="fa fa-flask"></i></span>
+            <span class="family-info-label">血糖</span>
+            <span class="family-info-value" th:text="${session.older?.bloodSugar}"></span>
+        </div>
+        <div class="family-info-row">
+            <span class="family-info-icon"><i class="fa fa-calendar"></i></span>
+            <span class="family-info-label">体检时间</span>
+            <span class="family-info-value" th:text="${session.older?.createTime}"></span>
+        </div>
+    </div>
+    <div class="family-card">
+        <h3><i class="fa fa-stethoscope"></i> 评估报告</h3>
+        <div class="family-info-row">
+            <span class="family-info-icon"><i class="fa fa-tachometer"></i></span>
+            <span class="family-info-label">血压评估</span>
+            <span class="family-info-value" th:text="${session.older != null ? session.older.blood_pevl : '-'}"></span>
+        </div>
+        <div class="family-info-row">
+            <span class="family-info-icon"><i class="fa fa-flask"></i></span>
+            <span class="family-info-label">血糖评估</span>
+            <span class="family-info-value" th:text="${session.older != null ? session.older.blood_sevl : '-'}"></span>
+        </div>
+        <div class="family-info-row">
+            <span class="family-info-icon"><i class="fa fa-heartbeat"></i></span>
+            <span class="family-info-label">心率评估</span>
+            <span class="family-info-value" th:text="${session.older != null ? session.older.heart_evl : '-'}"></span>
+        </div>
+        <div class="family-info-row">
+            <span class="family-info-icon"><i class="fa fa-leaf"></i></span>
+            <span class="family-info-label">过敏评估</span>
+            <span class="family-info-value" th:text="${session.older != null ? session.older.alle_evl : '-'}"></span>
+        </div>
+        <div class="family-info-row">
+            <span class="family-info-icon"><i class="fa fa-fire"></i></span>
+            <span class="family-info-label">吸烟评估</span>
+            <span class="family-info-value" th:text="${session.older != null ? session.older.smoke_evl : '-'}"></span>
+        </div>
+        <div class="family-info-row">
+            <span class="family-info-icon"><i class="fa fa-child"></i></span>
+            <span class="family-info-label">bmi评估</span>
+            <span class="family-info-value" th:text="${session.older != null ? session.older.bmi : '-'}"></span>
+        </div>
+        <div class="family-info-row">
+            <span class="family-info-icon"><i class="fa fa-user-md"></i></span>
+            <span class="family-info-label">医嘱</span>
+            <span class="family-info-value" th:text="${session.older?.advice}"></span>
+        </div>
+    </div>
+</div>
+<script th:src="@{/static/lib/layui-v2.5.5/layui.js}" charset="utf-8"></script>
+</body>
+</html>

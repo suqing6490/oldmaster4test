@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sm.graduation.usr.dao.UsrInfoMapper">
+    <resultMap id="usrInfoMap" type="com.sm.graduation.usr.pojo.UsrInfo">
+        <id property="usrId" column="usr_id"/>
+        <result property="usrLogin" column="usr_login"/>
+        <result property="usrName" column="usr_name"/>
+        <result property="usrSex" column="usr_sex"/>
+        <result property="usrPwd" column="usr_pwd"/>
+        <result property="usrTel" column="usr_tel"/>
+        <result property="usrAddr" column="usr_addr"/>
+        <result property="olderName" column="older_name"/>
+        <result property="born" column="born"/>
+    </resultMap>
+    <select id="getByUsrName" resultMap="usrInfoMap">
+        select * from usr_info where usr_name = #{usrName} limit 1
+    </select>
+</mapper> 

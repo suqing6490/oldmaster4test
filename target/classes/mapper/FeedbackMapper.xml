@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sm.graduation.root.dao.FeedbackMapper">
+    <select id="selectAllFeedbacks" resultType="com.sm.graduation.root.pojo.Feedback">
+        SELECT * FROM feedback ORDER BY create_time DESC LIMIT #{offset}, #{limit}
+    </select>
+    <select id="countFeedbacks" resultType="int">
+        SELECT COUNT(*) FROM feedback
+    </select>
+    <select id="selectFeedbackById" resultType="com.sm.graduation.root.pojo.Feedback">
+        SELECT * FROM feedback WHERE id = #{id}
+    </select>
+    <select id="selectFeedbacksByCondition" resultType="com.sm.graduation.root.pojo.Feedback">
+        SELECT * FROM feedback
+        <where>
+            <if test="userId != null and userId != ''">
+                AND user_id LIKE CONCAT('%', #{userId}, '%')
+            </if>
+            <if test="recommend != null and recommend != ''">
+                AND recommend LIKE CONCAT('%', #{recommend}, '%')
+            </if>
+            <if test="suggest != null and suggest != ''">
+                AND suggest LIKE CONCAT('%', #{suggest}, '%')
+            </if>
+        </where>
+        ORDER BY create_time DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+    <select id="countFeedbacksByCondition" resultType="int">
+        SELECT COUNT(*) FROM feedback
+        <where>
+            <if test="userId != null and userId != ''">
+                AND user_id LIKE CONCAT('%', #{userId}, '%')
+            </if>
+            <if test="recommend != null and recommend != ''">
+                AND recommend LIKE CONCAT('%', #{recommend}, '%')
+            </if>
+            <if test="suggest != null and suggest != ''">
+                AND suggest LIKE CONCAT('%', #{suggest}, '%')
+            </if>
+        </where>
+    </select>
+    <select id="selectByLevel" resultType="com.sm.graduation.root.pojo.Feedback">
+        SELECT * FROM feedback
+        <where>
+            <if test="level != null">
+                <choose>
+                    <when test="level == 1">
+                        attitude &gt;= 3 AND env &gt;= 3 AND care &gt;= 3 AND food &gt;= 3 AND facility &gt;= 3 AND safe &gt;= 3
+                    </when>
+                    <when test="level == 0">
+                        (attitude &lt; 3 OR env &lt; 3 OR care &lt; 3 OR food &lt; 3 OR facility &lt; 3 OR safe &lt; 3)
+                    </when>
+                </choose>
+            </if>
+        </where>
+        ORDER BY create_time DESC
+    </select>
+</mapper> 

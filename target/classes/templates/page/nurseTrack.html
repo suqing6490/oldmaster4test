@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>护工追踪</title>
+    <style>
+        body {
+            background: #f6faff;
+            font-family: '微软雅黑', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Arial, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+        }
+        .nurse-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 36px;
+            justify-content: center;
+            margin-left: 0;
+        }
+        .nurse-card {
+            background: #fafdff;
+            border-radius: 18px;
+            box-shadow: 0 4px 24px #d6e6f5;
+            flex: 0 0 31%;
+            min-width: 320px;
+            max-width: 420px;
+            margin-bottom: 36px;
+            padding: 36px 30px 30px 30px;
+            display: flex;
+            align-items: flex-start;
+            border: 1.5px solid #d6e6f5;
+            transition: box-shadow 0.3s, transform 0.3s;
+            box-sizing: border-box;
+            height: 240px;
+            cursor: pointer;
+        }
+        @media (max-width: 1400px) {
+            .nurse-card { flex-basis: 45%; max-width: 48%; }
+        }
+        @media (max-width: 900px) {
+            .nurse-card { flex-basis: 90%; max-width: 98%; }
+        }
+        .nurse-card:hover {
+            box-shadow: 0 8px 32px #b8d6f2;
+            transform: translateY(-4px) scale(1.03);
+        }
+        .nurse-avatar {
+            width: 92px; height: 92px; border-radius: 50%; background: #d2e6fa;
+            display: flex; align-items: center; justify-content: center; font-size: 56px; color: #5a7fa8; margin-right: 30px;
+            border: 3px solid #d6e6f5;
+        }
+        .nurse-info { flex: 1; }
+        .nurse-header { display: flex; align-items: center; }
+        .nurse-name { font-size: 23px; font-weight: bold; margin-right: 16px; color: #2d4c6c; }
+        .nurse-status {
+            font-size: 15px; padding: 2px 16px; border-radius: 12px; margin-right: 12px;
+            letter-spacing: 1px;
+            font-weight: bold;
+        }
+        .nurse-status.working { background: #7eb6f5; color: #fff; }
+        .nurse-status.rest { background: #ffe082; color: #b26a00; }
+        .nurse-status.free { background: #d2fadf; color: #389e3c; }
+        .nurse-meta { color: #5a7fa8; font-size: 15px; margin: 12px 0; }
+        .nurse-update { color: #b0b0b0; font-size: 13px; margin-bottom: 8px; }
+        .progress {
+            height: 16px;
+            margin-bottom: 0;
+            background: #e0e0e0;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px #eaf4fd inset;
+            position: relative;
+        }
+        .progress-bar {
+            background: linear-gradient(90deg, #7eb6f5 0%, #5ab0f7 100%);
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 12px;
+            box-shadow: 0 2px 8px #b8d6f2;
+            transition: width 0.4s;
+        }
+        .header-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            margin: 24px 24px 16px 24px;
+        }
+        h2.page-title {
+            font-size: 26px;
+            font-weight: bold;
+            color: #2d4c6c;
+            display: flex;
+            align-items: center;
+            margin: 0;
+        }
+        .search-bar {
+            display: flex;
+            align-items: center;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px #eaf4fd;
+            padding: 0 8px 0 0;
+            height: 44px;
+            margin: 0;
+            min-width: 320px;
+        }
+        .search-bar input {
+            border: none;
+            outline: none;
+            height: 40px;
+            width: 320px;
+            font-size: 15px;
+            border-radius: 8px 0 0 8px;
+            padding: 0 14px;
+            background: transparent;
+        }
+        .search-bar input:focus {
+            background: #f6faff;
+        }
+        .search-bar button {
+            height: 40px;
+            width: 48px;
+            border: none;
+            background: #298cff;
+            color: #fff;
+            border-radius: 0 8px 8px 0;
+            cursor: pointer;
+            font-size: 18px;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .search-bar button:hover {
+            background: #1769c7;
+        }
+        @media (max-width: 900px) {
+            .header-bar { flex-direction: column; align-items: stretch; gap: 12px; }
+            .search-bar { width: 100%; min-width: 0; }
+        }
+        /* 弹窗样式优化 */
+        .modal-content {
+            border-radius: 18px !important;
+            background: #fff !important;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.10) !important;
+            padding: 0 !important;
+        }
+        .modal-header {
+            border-radius: 18px 18px 0 0 !important;
+            background: #fff !important;
+            border-bottom: 1px solid #f0f0f0 !important;
+            padding: 20px 28px 12px 28px !important;
+        }
+        .modal-title {
+            font-weight: bold;
+            color: #2d4c6c;
+        }
+        .modal-body {
+            background: #fff !important;
+            padding: 28px 28px 18px 28px !important;
+        }
+        .close {
+            font-size: 28px;
+            color: #aaa;
+            opacity: 1;
+        }
+        .close:hover {
+            color: #298cff;
+        }
+        /* 顶部信息区样式 */
+        .modal-info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 18px;
+        }
+        .modal-info-block {
+            flex: 1;
+            text-align: center;
+        }
+        .modal-info-label {
+            color: #888;
+            font-size: 15px;
+            min-height: 22px;
+            margin-bottom: 8px;
+            display: block;
+        }
+        .modal-info-value,
+        .modal-info-status,
+        .modal-info-progress {
+            font-size: 22px;
+            font-weight: bold;
+            color: #2d4c6c;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 0;
+        }
+        .modal-info-status { color: #2196f3; }
+        .modal-info-status.rest { color: #b26a00; }
+        .modal-info-status.free { color: #389e3c; }
+        .modal-info-progress { color: #222; }
+        .modal-info-icon {
+            font-size: 22px;
+            margin-right: 4px;
+        }
+        .modal-divider {
+            border-top: 1.5px solid #f0f0f0;
+            margin: 18px 0 18px 0;
+        }
+        .modal-task-list {
+            margin: 0; padding: 0; list-style: none;
+        }
+        .modal-task-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: 14px 0 8px 0;
+            border-bottom: 1px solid #f5f5f5;
+        }
+        .modal-task-main {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .modal-task-status {
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: bold;
+            padding: 4px 16px;
+            color: #fff;
+            background: #2196f3;
+        }
+        .modal-task-status.success { background: #4caf50; }
+        .modal-task-status.primary { background: #2196f3; }
+        .modal-task-status.secondary { background: #bdbdbd; }
+        .modal-task-name { font-size: 17px; font-weight: bold; color: #2d4c6c; }
+        .modal-task-time { font-size: 15px; color: #888; min-width: 110px; text-align: right; }
+        .modal-task-desc { font-size: 14px; color: #888; margin-left: 2px; margin-top: 2px; }
+    </style>
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/4.6.2/css/bootstrap.min.css">
+</head>
+<body>
+    <div class="header-bar">
+        <h2 class="page-title"><i class="fa fa-map-marker-alt" style="margin-right:8px;"></i>位置追踪</h2>
+        <div class="search-bar">
+          <input id="searchInput" type="text" placeholder="搜索护工姓名、位置或任务...">
+          <button id="searchBtn"><i class="fa fa-search"></i></button>
+        </div>
+    </div>
+    <div class="nurse-list" id="nurse-list"></div>
+    <!-- 详情弹窗 -->
+    <div class="modal fade" id="detailModal" tabindex="-1" role="dialog" aria-labelledby="modalTitle" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="modalTitle">工作进度详情</h5>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+          </div>
+          <div class="modal-body" id="modalBody">
+            <!-- 详情内容动态填充 -->
+          </div>
+        </div>
+      </div>
+    </div>
+    <script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/4.6.2/js/bootstrap.bundle.min.js"></script>
+    <script>
+    $(function(){
+        // 获取护工追踪列表
+        let allData = [];
+        $.get('/api/nurseTrack/list', function(data){
+            allData = data;
+            renderList(data);
+        });
+        function renderList(data) {
+            let html = '';
+            data.forEach(function(item, idx){
+                // 状态样式
+                let statusClass = '';
+                let statusText = item.status;
+                if(item.status === '空闲' || item.status === '空闲中'){
+                    statusClass = 'free';
+                    statusText = '空闲';
+                }else if(item.status === '休息中'){
+                    statusClass = 'rest';
+                }else{
+                    statusClass = 'working';
+                    statusText = '工作中';
+                }
+                html += `
+                <div class="nurse-card" data-id="${item.id}">
+                    <div class="nurse-avatar">
+                        <i class="fa fa-user"></i>
+                    </div>
+                    <div class="nurse-info">
+                        <div class="nurse-header">
+                            <span class="nurse-status ${statusClass}">${statusText}</span>
+                            <span class="nurse-name">${item.name}</span>
+                        </div>
+                        <div class="nurse-meta">
+                            <span>${item.location || ''}</span>
+                        </div>
+                        <div class="nurse-update">
+                            更新时间：${item.updateTime ? item.updateTime.replace('T', ' ').substring(0, 16) : ''}
+                        </div>
+                        <div class="progress mb-2">
+                            <div class="progress-bar" role="progressbar" style="width: ${item.progress}%" aria-valuenow="${item.progress}" aria-valuemin="0" aria-valuemax="100">${item.progress}%</div>
+                        </div>
+                    </div>
+                </div>
+                `;
+            });
+            $('#nurse-list').html(html);
+        }
+        // 卡片点击弹窗详情
+        $(document).on('click', '.nurse-card', function(){
+            const id = $(this).data('id');
+            $.get('/api/nurseTrack/detail', {id}, function(item){
+                let detail = item.detail ? JSON.parse(item.detail) : {tasks:[]};
+                // 状态样式
+                let statusClass = 'modal-info-status';
+                let statusIcon = 'fa-user-nurse';
+                let statusText = item.status;
+                if(item.status === '空闲' || item.status === '空闲中'){
+                    statusClass += ' free';
+                    statusIcon = 'fa-user-check';
+                    statusText = '空闲';
+                }else if(item.status === '休息中'){
+                    statusClass += ' rest';
+                    statusIcon = 'fa-bed';
+                }else{
+                    statusClass += ' working';
+                    statusIcon = 'fa-user-nurse';
+                    statusText = '工作中';
+                }
+                let html = `
+                    <div class="modal-info-row">
+                        <div class="modal-info-block">
+                            <div class="modal-info-label">当前位置</div>
+                            <div class="modal-info-value"><i class="fa fa-map-marker-alt modal-info-icon"></i>${item.location || '-'}</div>
+                        </div>
+                        <div class="modal-info-block">
+                            <div class="modal-info-label">工作状态</div>
+                            <div class="${statusClass}"><i class="fa fa-${statusIcon}"></i>${statusText}</div>
+                        </div>
+                        <div class="modal-info-block">
+                            <div class="modal-info-label">任务完成率</div>
+                            <div class="modal-info-progress"><i class="fa fa-check-circle"></i>${item.progress || 0}%</div>
+                        </div>
+                    </div>
+                    <div class="modal-divider"></div>
+                    <div style="font-size:17px;font-weight:bold;margin-bottom:8px;"><i class="fa fa-tasks" style="margin-right:6px;color:#298cff;"></i>今日任务安排</div>
+                    <ul class="modal-task-list">
+                `;
+                detail.tasks.forEach(function(task){
+                    let statusColor = task.status === '已完成' ? 'success' : (task.status === '进行中' ? 'primary' : 'secondary');
+                    html += `
+                      <li class="modal-task-item">
+                        <div>
+                          <div class="modal-task-main">
+                            <span class="modal-task-status ${statusColor}">${task.status}</span>
+                            <span class="modal-task-name">${task.name}</span>
+                          </div>
+                          <div class="modal-task-desc">${task.desc || ''}${task.location ? '（'+task.location+'）' : ''}</div>
+                        </div>
+                        <div class="modal-task-time"><i class="fa fa-clock" style="margin-right:4px;"></i>${task.time}</div>
+                      </li>
+                    `;
+                });
+                html += '</ul>';
+                $('#modalTitle').text(item.name + ' - 工作进度详情');
+                $('#modalBody').html(html);
+                $('#detailModal').modal('show');
+            });
+        });
+        // 搜索功能
+        $('#searchBtn').on('click', function(){
+            doSearch();
+        });
+        $('#searchInput').on('input', function(e){
+            if($(this).val()==='') renderList(allData);
+        });
+        $('#searchInput').on('keyup', function(e){
+            if(e.key==='Enter') doSearch();
+        });
+        function doSearch(){
+            let val = $('#searchInput').val().trim();
+            if(!val){ renderList(allData); return; }
+            let filtered = allData.filter(function(item){
+                let match = (item.name && item.name.indexOf(val)>-1) ||
+                            (item.location && item.location.indexOf(val)>-1) ||
+                            (item.detail && item.detail.indexOf(val)>-1);
+                return match;
+            });
+            renderList(filtered);
+        }
+    });
+    </script>
+</body>
+</html> 

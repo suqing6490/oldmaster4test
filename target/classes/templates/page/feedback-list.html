@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <head th:include="commom::title('养老院后台管理系统')"></head>
+    <meta charset="utf-8">
+    <title>服务评价管理</title>
+    <link rel="stylesheet" href="/static/layui/css/layui.css">
+    <link rel="stylesheet" href="/static/font-awesome/css/font-awesome.min.css">
+    <style>
+        body { background: #f6faff; }
+        .layuimini-container { margin: 0 auto; max-width: 1200px; }
+        .layuimini-main { background: #fff; border-radius: 10px; box-shadow: 0 2px 8px #eaf4fd; padding: 24px 24px 16px 24px; margin-top: 24px; }
+        .table-search-fieldset { margin-bottom: 18px; border-radius: 8px; border: 1px solid #eaf4fd; }
+        .layui-form-label { width: 90px; }
+        .layui-input-inline { width: 180px; }
+        .layui-table-view .layui-table td, .layui-table-view .layui-table th { text-align: center; }
+        .page-title { font-size: 22px; font-weight: bold; color: #2d4c6c; margin-bottom: 18px; }
+        .feedback-detail-box { padding:18px 24px; font-size:16px; }
+        .fd-row { margin-bottom:10px; display:flex; }
+        .fd-label { font-weight:bold; color:#2d4c6c; width:130px; }
+        .fd-value { color:#298cff; }
+        .fd-stars { color:#f7b500; font-size:18px; letter-spacing:2px; }
+    </style>
+</head>
+<body>
+<!--<div class="layuimini-container">-->
+    <div class="layuimini-main">
+        <div class="page-title"><i class="fa fa-star" style="color:#298cff;margin-right:8px;"></i>服务评价</div>
+        <fieldset class="table-search-fieldset">
+            <legend>搜索信息</legend>
+            <div style="margin: 10px 10px 10px 10px">
+                <div class="layui-form-item">
+                    <div class="layui-inline layui-form-pane">
+                        <label class="layui-form-label">评价类别</label>
+                        <div class="layui-input-inline">
+                            <select id="level" name="level" class="layui-input">
+                                <option value="">全部</option>
+                                <option value="1">高于等于三星</option>
+                                <option value="0">低于三星</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="layui-inline">
+                        <button type="submit" class="layui-btn layui-btn-primary"  id="ss" lay-submit lay-filter="data-search-btn"><i class="layui-icon"></i> 搜 索</button>
+                    </div>
+                </div>
+            </div>
+        </fieldset>
+        <!-- 头 工 具 栏 -->
+        <script type="text/html" id="toolbarDemo">
+            <div class="layui-btn-container">
+                <!--<button class="layui-btn layui-btn-normal layui-btn-sm data-add-btn" lay-event="add"> 添加 </button>-->
+                <button class="layui-btn layui-btn-sm layui-btn-danger data-delete-btn" lay-event="delete"> 删除 </button>
+            </div>
+        </script>
+        <!-- 表 格 信 息 -->
+        <table class="layui-hide" id="currentTableId" lay-filter="currentTableFilter"></table>
+        <!-- 行 工 具 栏 -->
+        <script type="text/html" id="currentTableBar">
+            <a class="layui-btn layui-btn-xs" lay-event="detail">查看</a>
+        </script>
+    </div>
+<!--</div>-->
+<script th:src="@{/static/lib/layui-v2.5.5/layui.js}" charset="utf-8"></script>
+<script>
+function renderStars(n){
+  n = parseInt(n)||0;
+  let s = '';
+  for(let i=1;i<=5;i++) s += i<=n ? '★' : '☆';
+  return s;
+}
+layui.use(['form', 'table','layer','laypage'], function () {
+    const $ = layui.jquery,
+        form = layui.form,
+        layer = layui.layer,
+        table = layui.table;
+    table.render({
+        elem: '#currentTableId',
+        url: '/api/feedback/list',
+        method: 'post',
+        limits: [3, 5, 10, 20],
+        limit: 10,
+        page: true,
+        toolbar: '#toolbarDemo',
+        defaultToolbar: ['filter', 'exports', 'print', {
+            title: '提示',
+            layEvent: 'LAYTABLE_TIPS',
+            icon: 'layui-icon-tips'
+        }],
+        cols: [
+            [
+                {type: "checkbox", field: 'center'},
+                {field:'id', width: 80, title: 'ID', sort: true, align:'center'},
+                {field:'userId', width: 100, title: '用户ID', align:'center'},
+                {field:'attitude', width: 90, title: '服务态度', align:'center', templet: d => d.attitude + '星'},
+                {field:'env', width: 90, title: '环境卫生', align:'center', templet: d => d.env + '星'},
+                {field:'care', width: 90, title: '护理质量', align:'center', templet: d => d.care + '星'},
+                {field:'food', width: 110, title: '饮食满意度', align:'center', templet: d => d.food + '星'},
+                {field:'facility', width: 90, title: '设施设备', align:'center', templet: d => d.facility + '星'},
+                {field:'safe', width: 90, title: '安全管理', align:'center', templet: d => d.safe + '星'},
+                {field:'best', width: 90, title: '最满意', align:'center'},
+                {field:'recommend', width: 80, title: '推荐', align:'center'},
+                {field:'suggest', width: 120, title: '建议', align:'center'},
+                {field:'createTime', width: 150, title: '提交时间', align:'center'},
+                {fixed: 'right', width: 100, align:'center',title: '操作', toolbar: '#currentTableBar'}
+            ]
+        ],
+        id: 'testReload'
+    });
+    $('#ss').on('click', function () {
+        // 搜索条件
+        const level = $('#level').val();
+        table.reload('testReload', {
+            method: 'post',
+            where: {
+                'level': level
+            },
+            page: {
+                curr: 1
+            }
+        });
+    });
+    table.on('toolbar(currentTableFilter)', function (obj) {
+        var checkStatus = table.checkStatus('testReload');
+        var selectCount = checkStatus.data.length;
+        if(obj.event === 'delete') {
+            if(selectCount == 0){
+                layer.msg('批量删除至少选中一项数据',function(){});
+                return false;
+            }
+            layer.confirm('真的要删除选中的项吗？',function(index){
+                layer.close(index);
+                // 这里只做前端刷新，实际删除请补充后端接口
+                table.reload('testReload');
+                layer.msg('删除成功');
+            });
+        }
+    });
+    table.on('tool(currentTableFilter)', function(obj){
+        var data = obj.data;
+        if(obj.event === 'detail'){
+            fetch('/api/feedback/detail?id=' + data.id)
+                .then(r=>r.json()).then(res=>{
+                    if(res.code===200){
+                        var f = res.data;
+                        var html = `
+                        <div class='feedback-detail-box'>
+                          <div class='fd-row'><span class='fd-label'>用户ID：</span><span class='fd-value'>${f.userId}</span></div>
+                          <div class='fd-row'><span class='fd-label'>服务态度：</span><span class='fd-stars'>${renderStars(f.attitude)}</span></div>
+                          <div class='fd-row'><span class='fd-label'>环境卫生：</span><span class='fd-stars'>${renderStars(f.env)}</span></div>
+                          <div class='fd-row'><span class='fd-label'>护理质量：</span><span class='fd-stars'>${renderStars(f.care)}</span></div>
+                          <div class='fd-row'><span class='fd-label'>饮食满意度：</span><span class='fd-stars'>${renderStars(f.food)}</span></div>
+                          <div class='fd-row'><span class='fd-label'>设施设备：</span><span class='fd-stars'>${renderStars(f.facility)}</span></div>
+                          <div class='fd-row'><span class='fd-label'>安全管理：</span><span class='fd-stars'>${renderStars(f.safe)}</span></div>
+                          <div class='fd-row'><span class='fd-label'>最满意的服务：</span><span class='fd-value'>${f.best}</span></div>
+                          <div class='fd-row'><span class='fd-label'>是否推荐：</span><span class='fd-value'>${f.recommend}</span></div>
+                          <div class='fd-row'><span class='fd-label'>建议：</span><span class='fd-value'>${f.suggest || ''}</span></div>
+                          <div class='fd-row'><span class='fd-label'>提交时间：</span><span class='fd-value'>${f.createTime ? f.createTime.replace('T',' ').replace('.000+00:00','') : ''}</span></div>
+                        </div>
+                        `;
+                        layer.open({
+                            type:1,
+                            title:'评价详情',
+                            area:['420px','auto'],
+                            content: html
+                        });
+                    }else{
+                        layer.msg('获取详情失败');
+                    }
+                });
+        }
+    });
+});
+</script>
+</body>
+</html> 

@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sm.graduation.intervention.dao.HealthInterventionMapper">
+
+    <resultMap id="BaseResultMap" type="com.sm.graduation.intervention.pojo.HealthIntervention">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="name" property="name" jdbcType="VARCHAR"/>
+        <result column="diet_suggestion" property="dietSuggestion" jdbcType="LONGVARCHAR"/>
+        <result column="exercise_plan" property="exercisePlan" jdbcType="LONGVARCHAR"/>
+        <result column="intervention_goal" property="interventionGoal" jdbcType="VARCHAR"/>
+        <result column="effectiveness_score" property="effectivenessScore" jdbcType="INTEGER"/>
+        <result column="adjustment_notes" property="adjustmentNotes" jdbcType="LONGVARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="VARCHAR"/>
+        <result column="update_time" property="updateTime" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, name, diet_suggestion, exercise_plan, intervention_goal, effectiveness_score,
+        adjustment_notes, create_time, update_time, status
+    </sql>
+
+    <!-- 查询所有健康干预方案 -->
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM health_intervention
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 根据ID查询健康干预方案 -->
+    <select id="selectById" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM health_intervention
+        WHERE id = #{id}
+    </select>
+
+    <!-- 根据老人姓名查询健康干预方案 -->
+    <select id="selectByName" parameterType="java.lang.String" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM health_intervention
+        WHERE name = #{name}
+        ORDER BY create_time DESC
+        LIMIT 1
+    </select>
+
+    <!-- 根据状态查询健康干预方案 -->
+    <select id="selectByStatus" parameterType="java.lang.String" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM health_intervention
+        WHERE status = #{status}
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 插入健康干预方案 -->
+    <insert id="insert" parameterType="com.sm.graduation.intervention.pojo.HealthIntervention" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO health_intervention
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="name != null">name,</if>
+            <if test="dietSuggestion != null">diet_suggestion,</if>
+            <if test="exercisePlan != null">exercise_plan,</if>
+            <if test="interventionGoal != null">intervention_goal,</if>
+            <if test="effectivenessScore != null">effectiveness_score,</if>
+            <if test="adjustmentNotes != null">adjustment_notes,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="status != null">status,</if>
+        </trim>
+        <trim prefix="VALUES (" suffix=")" suffixOverrides=",">
+            <if test="name != null">#{name},</if>
+            <if test="dietSuggestion != null">#{dietSuggestion},</if>
+            <if test="exercisePlan != null">#{exercisePlan},</if>
+            <if test="interventionGoal != null">#{interventionGoal},</if>
+            <if test="effectivenessScore != null">#{effectivenessScore},</if>
+            <if test="adjustmentNotes != null">#{adjustmentNotes},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="status != null">#{status},</if>
+        </trim>
+    </insert>
+
+    <!-- 更新健康干预方案 -->
+    <update id="update" parameterType="com.sm.graduation.intervention.pojo.HealthIntervention">
+        UPDATE health_intervention
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="dietSuggestion != null">diet_suggestion = #{dietSuggestion},</if>
+            <if test="exercisePlan != null">exercise_plan = #{exercisePlan},</if>
+            <if test="interventionGoal != null">intervention_goal = #{interventionGoal},</if>
+            <if test="effectivenessScore != null">effectiveness_score = #{effectivenessScore},</if>
+            <if test="adjustmentNotes != null">adjustment_notes = #{adjustmentNotes},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="status != null">status = #{status},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除健康干预方案 -->
+    <delete id="deleteById" parameterType="java.lang.Long">
+        DELETE FROM health_intervention
+        WHERE id = #{id}
+    </delete>
+
+</mapper>

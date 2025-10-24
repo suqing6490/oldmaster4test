@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>测试健康干预方案接口</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+    <h1>测试健康干预方案接口</h1>
+    <button id="testBtn">测试接口</button>
+    <div id="result"></div>
+
+    <script>
+        $('#testBtn').click(function() {
+            $.get('/root/interventionUsr', function(res) {
+                console.log('接口返回:', res);
+                $('#result').html('<pre>' + JSON.stringify(res, null, 2) + '</pre>');
+                
+                if (res.code === 0 && res.data) {
+                    $('#result').append('<h3>数据解析成功！</h3>');
+                    $('#result').append('<p>老人姓名: ' + res.data.name + '</p>');
+                    $('#result').append('<p>干预目标: ' + res.data.interventionGoal + '</p>');
+                    $('#result').append('<p>效果评分: ' + res.data.effectivenessScore + '</p>');
+                    $('#result').append('<p>状态: ' + res.data.status + '</p>');
+                } else {
+                    $('#result').append('<h3>数据解析失败</h3>');
+                    $('#result').append('<p>错误信息: ' + (res.msg || '未知错误') + '</p>');
+                }
+            }).fail(function(xhr, status, error) {
+                console.log('请求失败:', error);
+                $('#result').html('<h3>请求失败: ' + error + '</h3>');
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <head th:include="commom::title('添加管理员')"></head>
+    <style>
+        body {
+            background-color: #ffffff;
+        }
+    </style>
+</head>
+<body>
+<div class="layui-form layui-form-pane">
+    <div class="layui-form-item" >
+        <label class="layui-form-label required">姓名</label>
+        <div class="layui-input-block">
+            <input type="text" name="name" lay-verify="required" placeholder="请输入姓名" value="" class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item" >
+        <label class="layui-form-label required" >电话</label>
+        <div class="layui-input-block">
+            <input type="text" name="tel" lay-verify="required" placeholder="请输入电话" value="" class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item" >
+        <label class="layui-form-label required">既往病史</label>
+        <div class="layui-input-block">
+            <input type="text" name="high_case" lay-verify="required" placeholder="请输入既往病史" value="" class="layui-input">
+        </div>
+    </div>
+
+    <div class="layui-form-item" >
+        <label class="layui-form-label required">亲属</label>
+        <div class="layui-input-block">
+            <input type="text" name="relatives" lay-verify="required" placeholder="请输入亲属姓名"  value="" class="layui-input">
+        </div>
+    </div>
+
+    <div class="layui-form-item" >
+        <label class="layui-form-label required">亲属电话</label>
+        <div class="layui-input-block">
+            <input type="text" name="reTel" lay-verify="required" placeholder="请输入亲属电话" value="" class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item" >
+        <label class="layui-form-label">性别</label>
+        <div class="layui-input-block">
+            <input type="text" name="sex" placeholder="请输入性别" value="" class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item" >
+        <label class="layui-form-label">年龄</label>
+        <div class="layui-input-block">
+            <input type="text" name="born" lay-verify="required" placeholder="如：5岁" value="" class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item" >
+        <label class="layui-form-label">身高</label>
+        <div class="layui-input-block">
+            <input type="text" name="height" placeholder="请输入身高" value="" class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item" >
+        <label class="layui-form-label">体重</label>
+        <div class="layui-input-block">
+            <input type="text" name="weight" placeholder="请输入体重" value="" class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item" >
+        <label class="layui-form-label">血型</label>
+        <div class="layui-input-block">
+            <input type="text" name="bloodType" placeholder="请输入血型" value="" class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item" >
+        <label class="layui-form-label">过敏史</label>
+        <div class="layui-input-block">
+            <input type="text" name="allergy" placeholder="请输入过敏史" value="" class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item" >
+        <label class="layui-form-label">心率</label>
+        <div class="layui-input-block">
+            <input type="text" name="heart_rate" placeholder="请输入心率" value="" class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item" >
+        <label class="layui-form-label">血压</label>
+        <div class="layui-input-block">
+            <input type="text" name="bloodPressure" placeholder="请输入血压" value="" class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item" >
+        <label class="layui-form-label">血糖</label>
+        <div class="layui-input-block">
+            <input type="text" name="bloodSugar" placeholder="请输入血糖" value="" class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item" >
+        <label class="layui-form-label">吸烟</label>
+        <div class="layui-input-block">
+            <input type="text" name="smoke" placeholder="请输入是否吸烟" value="" class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <div class="layui-input-block" >
+            <button class="layui-btn layui-btn-normal" style="width: 80%"  lay-submit lay-filter="addBtn">确认添加</button>
+        </div>
+    </div>
+</div>
+<script th:src="@{/static/lib/layui-v2.5.5/layui.js}" charset="utf-8"></script>
+<script>
+    layui.use(['form','layer'], function () {
+        const form = layui.form,
+            layer = layui.layer,
+            $ = layui.$;
+
+        // 自动带出健康档案信息
+        function autofillByNameOrTel() {
+            const name = $('input[name="name"]').val();
+            const tel = $('input[name="tel"]').val();
+            if(name || tel) {
+                $.ajax({
+                    url: '/root/api/healthRecords/getByNameOrTel',
+                    data: {name: name, tel: tel},
+                    dataType: 'json',
+                    type: 'get',
+                    success: function(res) {
+                        if(res && res.code === 200 && res.data) {
+                            const d = res.data;
+                            $('input[name="sex"]').val(d.sex || '');
+                            $('input[name="born"]').val(d.born || '');
+                            $('input[name="height"]').val(d.height || '');
+                            $('input[name="weight"]').val(d.weight || '');
+                            $('input[name="bloodType"]').val(d.bloodType || '');
+                            $('input[name="allergy"]').val(d.allergy || '');
+                            $('input[name="heart_rate"]').val(d.heartRate || '');
+                            $('input[name="bloodPressure"]').val(d.bloodPressure || '');
+                            $('input[name="bloodSugar"]').val(d.bloodSugar || '');
+                            $('input[name="smoke"]').val(d.smoke || '');
+                        }
+                    }
+                });
+            }
+        }
+        $('input[name="name"]').on('blur', autofillByNameOrTel);
+        $('input[name="tel"]').on('blur', autofillByNameOrTel);
+
+        form.on('submit(addBtn)', function (data) {
+            $.ajax({
+                url:'/root/addHigh',
+                data:data.field,
+                dataType:'json',
+                type:'post',
+                success:function (data) {
+                    if (data.code==200){
+                        layer.msg(data.msg,{icon:1});
+                    }else{
+                        layer.msg(data.msg,{icon:2});
+                    }
+                    setTimeout(function () {
+                        var index = parent.layer.getFrameIndex(window.name);
+                        parent.layer.close(index);
+                        window.parent.location.reload();
+                    }, 1000);
+                }
+            })
+            return false;
+        });
+
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <head th:include="commom::title('养老院后台管理系统')"></head>
+</head>
+
+<body>
+    <div class="layuimini-main">
+
+        <div id="smart-catering-plan" class="catering-outer-card">
+            <div class="catering-outer-title">本月每日三餐推荐</div>
+            <div class="catering-meal-desc">
+                <span class="desc-item">🍞 早餐</span>
+                <span class="desc-item">🍱 午餐</span>
+                <span class="desc-item">🌙 晚餐</span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:center;">
+                <button class="catering-page-btn catering-arrow-btn" id="prevPageBtn" style="margin-right:12px;"><span style="font-size:22px;">&#8592;</span></button>
+                <div id="cateringPlanContent" class="catering-cards" style="padding:16px 8px;min-height:80px;flex:1;justify-content:center;"></div>
+                <button class="catering-page-btn catering-arrow-btn" id="nextPageBtn" style="margin-left:12px;"><span style="font-size:22px;">&#8594;</span></button>
+            </div>
+        </div>
+
+        <style>
+            .catering-meal-desc {
+                display: flex;
+                gap: 32px;
+                margin-bottom: 10px;
+                font-size: 17px;
+                color: #298cff;
+                font-weight: 500;
+                letter-spacing: 1px;
+                justify-content: center;
+            }
+            .catering-meal-desc .desc-item {
+                background: #eaf6ff;
+                border-radius: 12px;
+                padding: 4px 18px 4px 12px;
+                margin-right: 0;
+                box-shadow: 0 1px 6px #e3eaf2;
+                display: flex;
+                align-items: center;
+                font-size: 17px;
+            }
+            .catering-outer-card {
+                background: linear-gradient(120deg, #fafdff 0%, #eaf6ff 100%);
+                border-radius: 22px;
+                box-shadow: 0 4px 32px #e3eaf2;
+                padding: 32px 32px 24px 32px;
+                margin-bottom: 32px;
+                border: 2px solid #e0eaf5;
+            }
+            .catering-outer-title {
+                font-size: 22px;
+                font-weight: bold;
+                color: #298cff;
+                margin-bottom: 8px;
+                letter-spacing: 2px;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+            .catering-cards { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-start; }
+            .catering-card {
+                background: #f8fbff;
+                border-radius: 18px;
+                box-shadow: 0 2px 12px 0 #e3f0ff;
+                padding: 14px 12px 10px 12px;
+                margin: 8px 6px 12px 6px;
+                min-width: 300px;
+                max-width: 440px;
+                width: 480px;
+                display: inline-block;
+                vertical-align: top;
+            }
+            .catering-card:hover { box-shadow: 0 6px 24px #cbe2f7; }
+            .catering-card .catering-date {
+                font-size: 19px;
+                font-weight: bold;
+                color: #298cff;
+                margin-bottom: 10px;
+                letter-spacing: 1px;
+            }
+            .catering-card .catering-meal {
+                margin: 7px 0;
+                font-size: 16px;
+                color: #222;
+                display: flex; align-items: center;
+                padding-left: 8px;
+                border-left: 4px solid #e0eaf5;
+                background: #fafdff;
+                border-radius: 8px;
+                min-height: 32px;
+            }
+            .catering-card .catering-meal span.label { color: #298cff; font-weight: bold; min-width: 48px; display:inline-block; }
+            .catering-card .catering-meal img {
+                width:32px; height:32px; border-radius:8px; margin-right:8px; object-fit:cover;
+                border:2px solid #b3d8ff; background:#f3f8fd; box-shadow:0 1px 4px #e3eaf2;
+            }
+            .catering-page-btn { background:#eaf3ff; color:#298cff; border:none; border-radius:8px; padding:10px 18px; font-size:16px; cursor:pointer; transition:background 0.2s; display:flex; align-items:center; justify-content:center; height:48px; min-width:48px; }
+            .catering-page-btn:disabled { background:#f3f3f3; color:#aaa; cursor:not-allowed; }
+            .catering-arrow-btn { box-shadow: 0 2px 8px #e3eaf2; font-size:22px; }
+            @media (max-width: 900px) {
+                .catering-cards { flex-direction: column; }
+                .catering-card { max-width: 98%; min-width: 90%; }
+                .catering-page-btn { min-width:36px; height:36px; font-size:18px; }
+            }
+            .catering-card .meal-item {
+                background: #eaf6ff;
+                border-radius: 8px;
+                padding: 2px 12px;
+                margin: 0 4px;
+                color: #1a4d7c;
+                font-size: 15px;
+                display: inline-block;
+                font-weight: 500;
+            }
+            .catering-card .meal-dot {
+                color: #b3d8ff;
+                font-size: 18px;
+                margin: 0 2px;
+                vertical-align: middle;
+            }
+        </style>
+    </div>
+<script th:src="@{/static/lib/layui-v2.5.5/layui.js}" charset="utf-8"></script>
+<script>
+    console.log("页面JS已加载");
+    layui.use(['form', 'table','laydate','layer','laypage'], function () {
+        console.log("layui.use回调已执行");
+        const $ = layui.jquery,
+            form = layui.form,
+            layer = layui.layer,
+            laydate=layui.laydate,
+            table = layui.table;
+
+        //执行一个laydate实例
+        laydate.render({
+            elem: '#monTime',
+            type: 'month'
+        });
+
+        // 食谱图片示例（用图标代替）
+        const mealIcons = {
+            '早餐': 'https://img.alicdn.com/imgextra/i2/6000000000421/O1CN01b6Qw2B1CkQwZ5qX6A_!!6000000000421-2-tps-64-64.png', // 面包
+            '午餐': 'https://img.alicdn.com/imgextra/i1/6000000000421/O1CN01n6Qw2B1CkQwZ5qX6A_!!6000000000421-2-tps-64-64.png', // 饭碗
+            '晚餐': 'https://img.alicdn.com/imgextra/i3/6000000000421/O1CN01m6Qw2B1CkQwZ5qX6A_!!6000000000421-2-tps-64-64.png'  // 月亮
+        };
+        // 智能推荐餐饮计划加载+分页
+        let allDays = [];
+        let pageSize = 6;
+        let pageIdx = 0;
+        function removeCheckbox(html) {
+            return html.replace(/<input[^>]*type=["']?checkbox["']?[^>]*>/gi, '');
+        }
+        function renderPage() {
+            let html = '';
+            let pageData = allDays.slice(pageIdx*pageSize, (pageIdx+1)*pageSize);
+            pageData.forEach(function(day) {
+                html += `<div class='catering-card'>`
+                    + `<div class='catering-date'>${day.date}</div>`
+                    + `<div class='catering-meal'><span style='font-size:20px;margin-right:8px;'>🍞</span><span style='color:#298cff;font-weight:bold;margin-right:6px;'>早餐</span>`
+                    + day.breakfast.split(/[，,、\s]+/).filter(Boolean).map(item => `<span class='meal-item'>${item}</span>`).join('<span class="meal-dot">·</span>')
+                    + `</div>`
+                    + `<div class='catering-meal'><span style='font-size:20px;margin-right:8px;'>🍱</span><span style='color:#298cff;font-weight:bold;margin-right:6px;'>午餐</span>`
+                    + day.lunch.split(/[，,、\s]+/).filter(Boolean).map(item => `<span class='meal-item'>${item}</span>`).join('<span class="meal-dot">·</span>')
+                    + `</div>`
+                    + `<div class='catering-meal'><span style='font-size:20px;margin-right:8px;'>🌙</span><span style='color:#298cff;font-weight:bold;margin-right:6px;'>晚餐</span>`
+                    + day.dinner.split(/[，,、\s]+/).filter(Boolean).map(item => `<span class='meal-item'>${item}</span>`).join('<span class="meal-dot">·</span>')
+                    + `</div>`
+                    + `</div>`;
+            });
+            $('#cateringPlanContent').html(html);
+            // 分页按钮
+            $('#prevPageBtn').prop('disabled', pageIdx===0);
+            $('#nextPageBtn').prop('disabled', (pageIdx+1)*pageSize>=allDays.length);
+        }
+        function loadSmartCateringPlan() {
+            $.get('/root/generateCateringPlan', function(res) {
+                if(res.code === 0 && Array.isArray(res.data) && res.data.length > 0) {
+                    allDays = res.data;
+                    pageIdx = 0;
+                    renderPage();
+                } else {
+                    $('#cateringPlanContent').html('<span style="color:#888;">暂无推荐数据</span>');
+                }
+            });
+        }
+        // 左右按钮事件
+        $(document).on('click', '#prevPageBtn', function(){ if(pageIdx>0){ pageIdx--; renderPage(); }});
+        $(document).on('click', '#nextPageBtn', function(){ if((pageIdx+1)*pageSize<allDays.length){ pageIdx++; renderPage(); }});
+        loadSmartCateringPlan();
+
+        table.render({
+            elem: '#currentTableId',
+            url: '/root/catering',
+            limits: [3, 5, 10, 20],
+            limit: 10,
+            page: true,
+            toolbar: '#toolbarDemo',
+            defaultToolbar: ['filter', 'exports', 'print', {
+                title: '提示',
+                layEvent: 'LAYTABLE_TIPS',
+                icon: 'layui-icon-tips'
+            }],
+            cols: [
+                [
+                    {type: "checkbox", field: 'center'},
+                    {field: 'id', width: 80, title: 'ID', sort: true, align:'center'},
+                    {field: 'monName', width: 120, title: '菜肴', align:'center'},
+                    {field: 'cost', width: 120, title: '费用', align:'center'},
+                    {field: 'monTime', width: 250, title: '日期', align:'center'},
+                    {fixed: 'right', width: 200, align:'center',title: '操作', toolbar: '#currentTableBar'}
+                ]
+            ],
+            id: 'testReload'
+        });
+        $('#ss').on('click', function () {
+            // 搜索条件
+            const monTime = $('#monTime').val();
+            table.reload('testReload', {
+                method: 'post'
+                , where: {
+                    'monTime': monTime
+                }
+                , page: {
+                    curr: 1
+                }
+            });
+        });
+    });
+</script>
+
+</body>
+</html>
